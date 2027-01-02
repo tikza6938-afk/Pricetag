@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ป้ายราคามือถือ SINTHANEE (3 แบบ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --red-main: #ff0000;
+      --red-dark: #cc0000;
+      --red-soft: #d6455d;
+      --ink: #1e2430;
+      --muted: #5a6372;
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --border: #d5dce6;
+      --card-w: 7.3cm;
+      --card-h: 11.3cm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app-wrap {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 350px auto 330px;
+      gap: 1cm;
+      align-items: start;
+    }
+
+    /* ===== แผงควบคุมซ้าย (กรอกข้อมูล) ===== */
+    .control-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* ===== แผงควบคุมขวา (โหมดลาก / ความสูงตาราง / พิมพ์) ===== */
+    .right-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--red-dark);
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ===== แถบเพิ่มป้ายราคา (สูงสุด 3 ป้าย) ===== */
+    .tag-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .btn-add-tag {
+      width: 100%;
+      border: 1.5px dashed var(--red-main);
+      background: #fff5f6;
+      color: var(--red-dark);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-add-tag:hover:not(:disabled) {
+      background: #ffe7eb;
+    }
+
+    .btn-add-tag:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .card-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-tab-item {
+      flex: 1;
+      min-width: 96px;
+      display: flex;
+      align-items: stretch;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .card-tab-item.active {
+      border-color: #1e293b;
+      background: #1e293b;
+    }
+
+    .card-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card-tab-item.active .card-tab-btn {
+      color: #fff;
+    }
+
+    .card-tab-del {
+      border: none;
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+      padding: 0 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .card-tab-item.active .card-tab-del {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--red-main);
+      color: #fff;
+      border-color: var(--red-main);
+      box-shadow: 0 3px 10px rgba(200, 50, 75, 0.28);
+    }
+
+    .field-group {
+      margin-bottom: 11px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--red-main);
+      box-shadow: 0 0 0 2px rgba(200, 50, 75, 0.14);
+    }
+
+    /* ===== ปุ่มกดเปิด Pop-up เลือกค่า ===== */
+    .picker-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .picker-btn:hover {
+      border-color: var(--red-main);
+      background: #fff7f8;
+    }
+
+    .picker-btn .arrow {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    .picker-btn.mini {
+      width: auto;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      color: var(--red-dark);
+      border-radius: 6px;
+    }
+
+    .label-row-select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .label-row-select label {
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    .variant-editor {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .variant-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .variant-editor-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--red-dark);
+      white-space: nowrap;
+    }
+
+    .interest-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .interest-wrap span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .inst-table-edit {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .inst-table-edit th {
+      font-size: 0.78rem;
+      color: #475569;
+      text-align: left;
+      padding: 2px 4px;
+    }
+
+    .inst-table-edit td {
+      padding: 3px 2px;
+      vertical-align: middle;
+    }
+
+    .btn-small {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-top: 5px;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-print {
+      background: var(--red-main);
+      color: #fff;
+    }
+
+    .btn-save {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-reset {
+      grid-column: 1 / -1;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.85rem;
+      padding: 8px;
+    }
+
+    /* ===== หน้าต่าง Pop-up (Modal) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+      animation: popIn 0.14s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .modal-option {
+      width: 100%;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.12s ease;
+    }
+
+    .modal-option:hover {
+      border-color: var(--red-main);
+      background: #fff5f6;
+    }
+
+    .modal-option.active {
+      background: var(--red-main);
+      border-color: var(--red-main);
+      color: #fff;
+    }
+
+    /* ===== พื้นที่พรีวิวป้าย (เลื่อนตามหน้าจออัตโนมัติ) ===== */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 18px;
+      z-index: 10;
+    }
+
+    .preview-hint {
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .preview-scale-wrap {
+      padding: 8px 0;
+      width: calc(var(--card-w) * 1.38);
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ซ่อนส่วนพิมพ์รวมบนหน้าจอปกติ */
+    .print-sheet {
+      display: none;
+    }
+
+    /* ขนาดป้ายจริง: กว้าง 7.3 ซม. สูง 11.3 ซม. */
+    .price-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      background: #ffffff;
+      border: 2.25pt solid #000000;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+      color: #1c222d;
+      transform: scale(1.38);
+      transform-origin: top center;
+      margin-bottom: 44px;
+    }
+
+    /* ส่วนหัวป้าย */
+    .card-header {
+      height: 1.42cm;
+      padding: 0.12cm 0.22cm;
+      border-bottom: 1.6pt solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.12cm;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 18pt;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #20252d;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sinthanee-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      flex: 1.1;
+      min-width: 0;
+    }
+
+    .sinthanee-logo-wrap img {
+      max-height: 1.02cm;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* พื้นที่รายการความจุ */
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .variant-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      border-bottom: 1.6pt solid #000000;
+    }
+
+    .variant-block:last-child {
+      border-bottom: none;
+    }
+
+    .variant-top {
+      display: grid;
+      grid-template-columns: 1.28fr 0.92fr;
+      align-items: center;
+      gap: 0.16cm;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .info-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .model-name {
+      font-weight: 800;
+      color: #1f2530;
+      line-height: 1.08;
+    }
+
+    .storage-text {
+      font-weight: 700;
+      color: #2b3340;
+      line-height: 1.12;
+    }
+
+    .price-label {
+      font-weight: 700;
+      color: #222831;
+      line-height: 1.12;
+    }
+
+    .price-value {
+      font-weight: 800;
+      color: var(--red-main);
+      line-height: 1;
+      letter-spacing: -0.3px;
+    }
+
+    .down-box {
+      border: 1.5pt solid #ff0000;
+      border-radius: 2.2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #fff;
+      justify-self: stretch;
+    }
+
+    .down-label {
+      font-weight: 700;
+      color: #222831;
+      line-height: 1.08;
+    }
+
+    .down-value {
+      font-weight: 800;
+      color: var(--red-main);
+      line-height: 1.05;
+    }
+
+    .inst-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1pt solid #000000;
+    }
+
+    .inst-table th {
+      background: #ff0000;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      border-right: 0.9pt solid #000000;
+      border-bottom: 0.9pt solid #000000;
+    }
+
+    .inst-table th:last-child {
+      border-right: none;
+    }
+
+    .inst-table td {
+      text-align: center;
+      vertical-align: middle;
+      font-weight: 700;
+      border-right: 0.9pt solid #000000;
+      border-bottom: 0.9pt solid #000000;
+      background: #fff;
+    }
+
+    .inst-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inst-table td:last-child {
+      border-right: none;
+      color: var(--red-main);
+    }
+
+    /* ===== แบบที่ 1 (1 ความจุ) - อิงขนาดฟอนต์ Angsana New จาก PowerPoint ===== */
+    .layout-1 .card-header {
+      height: 1.55cm;
+      padding: 0.12cm 0.24cm;
+      gap: 0.1cm;
+    }
+    .layout-1 .brand-text {
+      flex: 0 0 42%;
+      width: 42%;
+      justify-content: center;
+      text-align: center;
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding-left: 0.08cm;
+    }
+    .layout-1 .sinthanee-logo-wrap {
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .layout-1 .sinthanee-logo-wrap img {
+      max-height: 1.12cm;
+    }
+    .layout-1 .variant-block {
+      padding: 0.34cm 0.28cm 0.38cm;
+      gap: 0.1cm;
+      justify-content: space-between;
+    }
+    .layout-1 .variant-top-1 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      align-items: start;
+      gap: 0.16cm;
+      width: 100%;
+    }
+    .layout-1 .info-left-1 {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-left: 0.12cm;
+      padding-top: 0.06cm;
+    }
+    .layout-1 .model-name {
+      font-size: 24pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.28cm;
+      margin-bottom: 0.22cm;
+      line-height: 1.05;
+      color: #000000;
+    }
+    .layout-1 .storage-text {
+      font-size: 20pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.14cm;
+      margin-bottom: 0.36cm;
+      line-height: 1.08;
+      color: #000000;
+    }
+    .layout-1 .price-label {
+      font-size: 16pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.02cm;
+      margin-bottom: 0;
+      line-height: 1.08;
+      color: #000000;
+    }
+    .layout-1 .down-box {
+      margin-top: 0.42cm;
+      padding: 0.22cm 0.12cm 0.18cm;
+      border-radius: 2.8mm;
+      border: 1.5pt solid #ff0000;
+      width: 100%;
+    }
+    .layout-1 .down-label {
+      font-size: 20pt;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 0.04cm;
+      line-height: 1.0;
+    }
+    .layout-1 .down-value {
+      font-size: 32pt;
+      font-weight: 700;
+      color: #ff0000;
+      line-height: 0.95;
+    }
+    .layout-1 .price-value-full {
+      width: 100%;
+      text-align: center;
+      font-size: 54pt;
+      font-weight: 700;
+      color: #ff0000;
+      line-height: 0.95;
+      margin: 0.04cm 0 0.16cm;
+      white-space: nowrap;
+    }
+    .layout-1 .inst-table {
+      width: 100%;
+      border: 1.1pt solid #000000;
+    }
+    .layout-1 .inst-table th {
+      font-size: 16pt;
+      padding: 0.12cm 0.08cm;
+      font-weight: 700;
+    }
+    .layout-1 .inst-table td {
+      font-size: 24pt;
+      padding: 0.14cm 0.08cm;
+      font-weight: 700;
+    }
+
+    /* ===== แบบที่ 2 (2 ความจุ) - อิงการจัดวางและย่อหน้าตาม PowerPoint ===== */
+    .layout-2 .card-header {
+      height: 1.25cm;
+      padding: 0.08cm 0.2cm;
+    }
+    .layout-2 .brand-text {
+      font-size: 24pt;
+      font-weight: 700;
+    }
+    .layout-2 .sinthanee-logo-wrap img {
+      max-height: 0.92cm;
+    }
+    .layout-2 .variant-block {
+      padding: 0.12cm 0.18cm 0.12cm;
+      gap: 0.04cm;
+      justify-content: space-between;
+    }
+    .layout-2 .variant-top {
+      grid-template-columns: 1.22fr 0.88fr;
+      align-items: start;
+      gap: 0.12cm;
+    }
+    .layout-2 .info-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-left: 0.06cm;
+    }
+    .layout-2 .model-name {
+      font-size: 22pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.18cm;
+      margin-bottom: 0.02cm;
+      line-height: 0.98;
+      color: #000000;
+    }
+    .layout-2 .storage-text {
+      font-size: 16pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.1cm;
+      margin-bottom: 0.04cm;
+      line-height: 1.0;
+      color: #000000;
+    }
+    .layout-2 .price-label {
+      font-size: 14pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.02cm;
+      margin-bottom: 0;
+      line-height: 0.95;
+      color: #000000;
+    }
+    .layout-2 .price-value {
+      font-size: 38pt;
+      font-weight: 700;
+      line-height: 0.88;
+      width: 100%;
+      text-align: left;
+      padding-left: 0.02cm;
+      margin-top: 0.02cm;
+      white-space: nowrap;
+    }
+    .layout-2 .down-box {
+      margin-top: 0.24cm;
+      padding: 0.1cm 0.08cm;
+      border-radius: 2.4mm;
+      border: 1.5pt solid #ff0000;
+      width: 100%;
+    }
+    .layout-2 .down-label {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 0.02cm;
+      line-height: 0.96;
+    }
+    .layout-2 .down-value {
+      font-size: 28pt;
+      font-weight: 700;
+      line-height: 0.92;
+    }
+    .layout-2 .inst-table th {
+      font-size: 13pt;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+    .layout-2 .inst-table td {
+      font-size: 18pt;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    /* ===== แบบที่ 3 (3 ความจุ) - อิงการจัดวางและย่อหน้าตาม PowerPoint ===== */
+    .layout-3 .card-header {
+      height: 1.0cm;
+      padding: 0.05cm 0.16cm;
+    }
+    .layout-3 .brand-text {
+      font-size: 26pt;
+      font-weight: 700;
+    }
+    .layout-3 .sinthanee-logo-wrap img {
+      max-height: 0.78cm;
+      max-width: 100%;
+    }
+    .layout-3 .variant-block {
+      padding: 0.07cm 0.14cm 0.07cm;
+      gap: 0.02cm;
+      justify-content: space-between;
+    }
+    .layout-3 .variant-top {
+      grid-template-columns: 1.24fr 0.86fr;
+      align-items: start;
+      gap: 0.1cm;
+    }
+    .layout-3 .info-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-left: 0.04cm;
+    }
+    .layout-3 .model-name {
+      font-size: 18pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.14cm;
+      margin-bottom: 0;
+      line-height: 0.92;
+      color: #000000;
+    }
+    .layout-3 .storage-text {
+      font-size: 14pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.08cm;
+      margin-bottom: 0.02cm;
+      line-height: 0.92;
+      color: #000000;
+    }
+    .layout-3 .price-label {
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-align: left;
+      width: 100%;
+      padding-left: 0.02cm;
+      line-height: 0.9;
+      color: #000000;
+    }
+    .layout-3 .price-value {
+      font-size: 31pt;
+      font-weight: 700;
+      line-height: 0.86;
+      width: 100%;
+      text-align: left;
+      padding-left: 0.02cm;
+      white-space: nowrap;
+    }
+    .layout-3 .down-box {
+      margin-top: 0.14cm;
+      padding: 0.06cm 0.06cm;
+      border-radius: 2mm;
+      border: 1.5pt solid #ff0000;
+      width: 100%;
+    }
+    .layout-3 .down-label {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 0;
+      line-height: 0.9;
+    }
+    .layout-3 .down-value {
+      font-size: 26pt;
+      font-weight: 700;
+      line-height: 0.86;
+    }
+    .layout-3 .inst-table th {
+      font-size: 10pt;
+      padding-top: 1px;
+      padding-bottom: 1px;
+    }
+    .layout-3 .inst-table td {
+      font-size: 14pt;
+      padding-top: 1px;
+      padding-bottom: 1px;
+    }
+
+    /* ===== ฟอนต์ตาราง (ป้ายราคา) ใช้ Angsana New ===== */
+    .price-card {
+      font-family: 'Angsana New', 'AngsanaUPC', serif;
+    }
+
+    /* ===== โหมดลากจัดตำแหน่ง / ปรับขนาดตัวอักษร / ยืดตาราง 4 มุม ===== */
+    .drag-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .drag-controls-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-drag-toggle {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-drag-toggle.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #fff;
+    }
+    .btn-drag-reset {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-drag-reset:hover {
+      background: #f1f5f9;
+      color: #b91c1c;
+    }
+    .drag-status {
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.35;
+    }
+    .draggable-item {
+      transform: translate(var(--tx, 0px), var(--ty, 0px));
+      position: relative;
+    }
+    .price-card.drag-mode .draggable-item {
+      cursor: grab;
+      outline: 1px dashed rgba(15, 118, 110, 0.55);
+      outline-offset: 2px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .price-card.drag-mode .draggable-item:hover {
+      outline: 1.5px dashed #0f766e;
+      background-color: rgba(15, 118, 110, 0.05);
+    }
+    .price-card.drag-mode .draggable-item.is-dragging {
+      cursor: grabbing;
+      outline: 1.5px solid #0f766e;
+      background-color: rgba(15, 118, 110, 0.1);
+      z-index: 20;
+    }
+    .price-card.drag-mode .draggable-item.is-selected {
+      outline: 1.5px solid #c8324b;
+      z-index: 15;
+    }
+
+    .price-card.drag-mode .font-only-item {
+      cursor: pointer;
+      outline: 1px dashed rgba(200, 50, 75, 0.5);
+      outline-offset: -1px;
+    }
+    .price-card.drag-mode .font-only-item:hover {
+      background-color: rgba(200, 50, 75, 0.08);
+    }
+
+    /* ตัวหุ้มตารางสำหรับยืด 4 มุม */
+    .table-resize-wrap {
+      position: relative;
+      width: 100%;
+      transform: translate(var(--tx, 0px), var(--ty, 0px));
+    }
+    .table-resize-wrap .inst-table {
+      width: 100%;
+      height: 100%;
+    }
+    .resize-handle {
+      display: none;
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #0f766e;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      z-index: 30;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+    .price-card.drag-mode .table-resize-wrap .resize-handle {
+      display: block;
+    }
+    .resize-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+    .resize-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+    .resize-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .resize-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+    /* เมนูลอยปรับขนาดตัวอักษร */
+    .font-size-popover {
+      position: fixed;
+      z-index: 10000;
+      display: none;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+      min-width: 270px;
+    }
+    .font-size-popover.open {
+      display: block;
+    }
+    .fsp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .fsp-close {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .fsp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fsp-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .fsp-btn:hover {
+      border-color: var(--red-main);
+      background: #fff5f6;
+    }
+    .fsp-input {
+      width: 64px;
+      text-align: center;
+      padding: 5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .fsp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .fsp-chip {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fsp-chip:hover {
+      border-color: #0f766e;
+      color: #0f766e;
+    }
+    .fsp-reset {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: #b91c1c;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+
+    /* ===== ปรับความสูงตารางแยกหัวตาราง / แถวค่างวด (ลบความกว้างออกแล้ว) ===== */
+    .table-size-panel {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .table-size-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .table-size-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .table-size-grid label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    .table-size-grid input[type="number"] {
+      padding: 5px 8px;
+      font-size: 0.88rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      width: 100%;
+    }
+    .table-size-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .btn-table-reset {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-table-reset:hover {
+      background: #f1f5f9;
+      color: #b91c1c;
+    }
+
+    /* บังคับให้ตารางสามารถลดความสูงลงได้สุดๆ โดยไม่ติด min-height/line-height */
+    .inst-table th,
+    .inst-table td {
+      line-height: 1.0 !important;
+      overflow: hidden;
+      padding-left: 2px;
+      padding-right: 2px;
+      box-sizing: border-box;
+    }
+    .inst-table tr {
+      height: auto;
+    }
+    /* เคอร์เซอร์ลูกศรขึ้น-ลงเท่านั้นสำหรับตารางในโหมดลาก */
+    .price-card.drag-mode .table-resize-wrap {
+      cursor: ns-resize !important;
+    }
+    .price-card.drag-mode .table-resize-wrap.is-dragging {
+      cursor: ns-resize !important;
+    }
+
+    /* หมุดลากตารางขึ้น-ลง (สไตล์ Word/PPT) */
+    .table-drag-pin {
+      display: none;
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 18px;
+      background: #0f766e;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 5px;
+      font-size: 11px;
+      line-height: 15px;
+      text-align: center;
+      cursor: ns-resize;
+      z-index: 40;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .table-drag-pin:hover {
+      background: #0d9488;
+      transform: translateX(-50%) scale(1.08);
+    }
+    .price-card.drag-mode .table-resize-wrap .table-drag-pin {
+      display: block;
+    }
+    .price-card.drag-mode .table-resize-wrap {
+      outline: 1px dashed rgba(15, 118, 110, 0.55);
+      outline-offset: 1px;
+    }
+
+    /* ซ่อนจุดยืด 4 มุม (หรือเอาไว้แค่บน-ล่าง) */
+    .resize-handle.nw, .resize-handle.ne, .resize-handle.sw, .resize-handle.se {
+      display: none !important;
+    }
+
+
+    /* ===== V3: ปรับกรอบข้อความให้กว้างเท่าแนวเส้นเหลือง และเพิ่มปุ่มจัดแนวชิดซ้าย/กลาง/ชิดขวา ===== */
+    .fsp-align-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .fsp-align-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fsp-align-btn:hover {
+      border-color: var(--red-main);
+      background: #fff5f6;
+    }
+    .fsp-align-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #fff;
+    }
+
+    /* กำหนดความกว้างกล่องข้อความให้เท่าเส้นเหลือง (ซ้าย-ขวาเท่ากันในทุกแถว) */
+    .card-header .brand-text {
+      flex: 0 0 49%;
+      width: 49%;
+      display: block !important;
+      text-align: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .layout-1 .info-left-1,
+    .layout-2 .info-left,
+    .layout-3 .info-left {
+      width: 100%;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      align-items: stretch !important;
+    }
+    .layout-1 .variant-top-1,
+    .layout-2 .variant-top,
+    .layout-3 .variant-top {
+      grid-template-columns: 49% 1fr !important;
+    }
+    .layout-1 .model-name,
+    .layout-2 .model-name,
+    .layout-3 .model-name {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      text-align: center;
+    }
+    .layout-1 .storage-text,
+    .layout-2 .storage-text,
+    .layout-3 .storage-text {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      text-align: center;
+    }
+    .layout-1 .price-label,
+    .layout-2 .price-label,
+    .layout-3 .price-label {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      text-align: left;
+    }
+    .layout-2 .price-value,
+    .layout-3 .price-value {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      text-align: right;
+    }
+    .layout-1 .price-value-full {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      text-align: center;
+      margin: 0.04cm 0 0.14cm !important;
+    }
+
+    /* เคอร์เซอร์ลูกศรขึ้น-ลงสำหรับกล่องที่ล็อกแกนตั้งเท่านั้น */
+    .price-card.drag-mode .draggable-item.y-only {
+      cursor: ns-resize !important;
+    }
+    .price-card.drag-mode .draggable-item.y-only.is-dragging {
+      cursor: ns-resize !important;
+    }
+
+
+    /* ===== V4: จัดกล่องข้อความ 2 ความจุให้เป็นระเบียบเหมือน 3 ความจุ + ปุ่มจัดวาง 5 ระดับ ===== */
+    .layout-2 .variant-top {
+      grid-template-columns: 49% 1fr !important;
+      align-items: start !important;
+      gap: 0.1cm !important;
+    }
+    .layout-2 .info-left {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      min-width: 0 !important;
+    }
+    .layout-2 .model-name,
+    .layout-2 .storage-text,
+    .layout-2 .price-label,
+    .layout-2 .price-value {
+      width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+      box-sizing: border-box !important;
+      overflow: visible !important;
+    }
+    .layout-2 .model-name {
+      font-size: 21pt;
+      margin-bottom: 0.04cm !important;
+      line-height: 1.0 !important;
+    }
+    .layout-2 .storage-text {
+      font-size: 16pt;
+      margin-bottom: 0.06cm !important;
+      line-height: 1.0 !important;
+    }
+    .layout-2 .price-label {
+      font-size: 13pt;
+      margin-bottom: 0.02cm !important;
+      line-height: 1.0 !important;
+    }
+    .layout-2 .price-value {
+      font-size: 36pt;
+      line-height: 0.92 !important;
+      margin-top: 0.02cm !important;
+    }
+    .layout-2 .down-box {
+      margin-top: 0.2cm !important;
+      padding: 0.12cm 0.08cm !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* ===== โหมด 2 ความจุ: ตำแหน่งตามตัวอย่าง SAMSUNG ===== */
+    .layout-2 .variant-block {
+      padding: 0.08cm 0.16cm 0.30cm !important;
+      gap: 0.04cm !important;
+      justify-content: space-between !important;
+    }
+    .layout-2 .variant-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      align-items: start !important;
+      gap: 0.08cm !important;
+      flex: 0 0 auto !important;
+      margin-bottom: 0 !important;
+    }
+    .layout-2 .model-name {
+      font-size: 19pt !important;
+      margin-bottom: 0.04cm !important;
+      line-height: 1.02 !important;
+    }
+    .layout-2 .storage-text {
+      font-size: 14.5pt !important;
+      margin-bottom: 0.04cm !important;
+      line-height: 1.02 !important;
+    }
+    .layout-2 .price-label {
+      font-size: 12pt !important;
+      margin-bottom: 0 !important;
+      line-height: 0.98 !important;
+    }
+    .layout-2 .price-value {
+      font-size: 31pt !important;
+      line-height: 0.94 !important;
+      margin-top: 0.01cm !important;
+      padding-bottom: 0 !important;
+    }
+    .layout-2 .down-box {
+      margin-top: 0.13cm !important;
+      min-height: 1.76cm;
+      padding: 0.08cm 0.06cm !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .layout-2 .down-label {
+      font-size: 16pt !important;
+      line-height: 1.02 !important;
+      margin-bottom: 0.06cm !important;
+    }
+    .layout-2 .down-value {
+      font-size: 24pt !important;
+      line-height: 0.98 !important;
+    }
+    .layout-2 .inst-table th {
+      font-size: 11.5pt !important;
+      padding-top: 1px !important;
+      padding-bottom: 1px !important;
+      line-height: 1.0 !important;
+    }
+    .layout-2 .inst-table td {
+      font-size: 15.5pt !important;
+      padding-top: 1px !important;
+      padding-bottom: 1px !important;
+      line-height: 1.0 !important;
+    }
+
+    /* ===== โหมด 3 ความจุ: ตำแหน่งตามตัวอย่าง VIVO และขนาดฟอนต์ใหม่ ===== */
+    .layout-3 .variant-block {
+      padding: 0.06cm 0.14cm 0.06cm !important;
+      gap: 0.02cm !important;
+      justify-content: space-between !important;
+    }
+    .layout-3 .variant-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      align-items: start !important;
+      gap: 0.08cm !important;
+      flex: 0 0 auto !important;
+      margin-bottom: 0 !important;
+    }
+    .layout-3 .brand-text {
+      font-size: 26pt !important;
+    }
+    .layout-3 .model-name {
+      font-size: 20pt !important;
+      margin-bottom: 0 !important;
+      line-height: 0.82 !important;
+    }
+    .layout-3 .storage-text {
+      font-size: 19pt !important;
+      margin-bottom: 0 !important;
+      line-height: 0.84 !important;
+    }
+    .layout-3 .price-label {
+      font-size: 15pt !important;
+      margin-bottom: 0 !important;
+      line-height: 0.78 !important;
+    }
+    .layout-3 .price-value {
+      font-size: 30pt !important;
+      line-height: 0.72 !important;
+      margin-top: 0 !important;
+    }
+    .layout-3 .down-box {
+      margin-top: 0.10cm !important;
+      min-height: 1.34cm;
+      padding: 0.04cm 0.04cm !important;
+    }
+    .layout-3 .down-label {
+      font-size: 14pt !important;
+      line-height: 1.0 !important;
+      margin-bottom: 0.04cm !important;
+    }
+    .layout-3 .down-value {
+      font-size: 21pt !important;
+      line-height: 0.92 !important;
+    }
+    .layout-3 .inst-table th {
+      font-size: 9.5pt !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 1.0 !important;
+    }
+    .layout-3 .inst-table td {
+      font-size: 12.5pt !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 1.0 !important;
+    }
+
+    /* จัดแนว 5 ตำแหน่งด้วยพื้นที่ว่างจริงในกล่อง (0%, 25%, 50%, 75%, 100%)
+       กล่องไม่เปลี่ยนความกว้าง และใช้วิธีเดียวกันในหัวป้าย ข้อความ เงินดาวน์ และตาราง */
+    .price-card {
+      --align-before: 2;
+      --align-after: 2;
+    }
+    .price-card .price-label {
+      --align-before: 0;
+      --align-after: 4;
+    }
+    .layout-2 .price-value,
+    .layout-3 .price-value {
+      --align-before: 4;
+      --align-after: 0;
+    }
+    .price-card .text-align-line {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      line-height: inherit;
+    }
+    .price-card .text-align-before {
+      flex: var(--align-before) 0 0px;
+      min-width: 0;
+    }
+    .price-card .text-align-after {
+      flex: var(--align-after) 0 0px;
+      min-width: 0;
+    }
+    .price-card .text-align-content {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      line-height: inherit;
+      text-align: inherit;
+    }
+    .price-card .brand-text,
+    .price-card .model-name,
+    .price-card .storage-text,
+    .price-card .price-label,
+    .price-card .price-value,
+    .price-card .price-value-full,
+    .price-card .down-label,
+    .price-card .down-value {
+      min-width: 0;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    .price-card .down-label,
+    .price-card .down-value {
+      width: 100%;
+      text-align: center;
+    }
+    .price-card .inst-table th,
+    .price-card .inst-table td {
+      padding-left: 2px !important;
+      padding-right: 2px !important;
+    }
+    .layout-2 .table-resize-wrap,
+    .layout-3 .table-resize-wrap {
+      flex: 0 0 auto;
+    }
+    .price-card.drag-mode .font-only-item.is-selected {
+      outline: 1.5px solid #c8324b;
+      outline-offset: -1px;
+    }
+
+    /* 5-position alignment buttons inside #fontSizePopover */
+    .fsp-align-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .fsp-align-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 5px 2px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    @media print {
+      .price-card.drag-mode .draggable-item {
+        outline: none !important;
+        background-color: transparent !important;
+      }
+      .resize-handle,
+      .table-drag-pin,
+      .font-size-popover {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .app-wrap {
+        grid-template-columns: 320px 1fr;
+      }
+      .right-panel {
+        grid-column: 1 / -1;
+        position: static;
+      }
+    }
+    @media (max-width: 860px) {
+      .app-wrap {
+        grid-template-columns: 1fr;
+      }
+      .control-panel,
+      .right-panel,
+      .preview-stage {
+        position: static;
+      }
+      .price-card {
+        transform: scale(1.15);
+        margin-bottom: 24px;
+      }
+    }
+
+    /* ===== สั่งพิมพ์: เริ่มตั้งแต่หัวกระดาษ (รองรับขนาดเริ่มต้น Letter/A4 แนวนอน) ===== */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100%;
+      }
+      .app-wrap,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .print-sheet {
+        display: flex !important;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 0.5cm;
+        padding: 1cm;
+        margin: 0;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .print-sheet .price-card {
+        width: 7.72cm !important;
+        height: 11.93cm !important;
+        min-width: 7.72cm !important;
+        max-width: 7.72cm !important;
+        min-height: 11.93cm !important;
+        max-height: 11.93cm !important;
+        border: 2.25pt solid #000000 !important;
+        border-radius: 0 !important;
+        transform: none !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        flex-shrink: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <aside class="control-panel">
+      <div class="panel-title">สร้างป้ายราคามือถือ SINTHANEE</div>
+      <div class="panel-sub">ขนาดป้าย 7.3 × 11.3 ซม. • พิมพ์ A4 แนวนอน (สูงสุด 3 ป้าย)</div>
+
+      <div class="tag-bar">
+        <button type="button" class="btn-add-tag" id="btn-add-tag" onclick="addPriceTag()">+ เพิ่มป้ายราคา (1/3)</button>
+        <div class="card-tabs" id="card-tabs"></div>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-btn" id="btn-mode-1" onclick="setMode(1)">1 ความจุ</button>
+        <button class="mode-btn active" id="btn-mode-2" onclick="setMode(2)">2 ความจุ</button>
+        <button class="mode-btn" id="btn-mode-3" onclick="setMode(3)">3 ความจุ</button>
+      </div>
+
+      <div class="field-row field-group">
+        <div>
+          <div class="label-row-select">
+            <label>ยี่ห้อ</label>
+            <button type="button" class="picker-btn mini" onclick="openBrandPicker()">
+              <span>เลือก</span><span class="arrow">▼</span>
+            </button>
+          </div>
+          <input type="text" id="input-brand" oninput="updateBrand(this.value)" placeholder="เช่น VIVO" />
+        </div>
+        <div>
+          <div class="label-row-select">
+            <label>ชื่อรุ่น</label>
+            <button type="button" class="picker-btn mini" onclick="openModelPicker()">
+              <span>เลือกรุ่น</span><span class="arrow">▼</span>
+            </button>
+          </div>
+          <input type="text" id="input-model" oninput="updateModel(this.value)" placeholder="เช่น V80 Lite" />
+        </div>
+      </div>
+
+      <div id="variants-editor"></div>
+    </aside>
+
+    <main class="preview-stage">
+      <div class="preview-hint" id="preview-hint">กำลังแก้ไขป้ายที่ 1 • ขนาดจริง 7.3 × 11.3 ซม. (พิมพ์รวมทั้งหมดเป็น A4 แนวนอน)</div>
+      <div class="preview-scale-wrap">
+        <div class="price-card layout-2" id="priceCard">
+          <div class="card-header">
+            <div class="brand-text draggable-item y-only" id="card-brand" data-drag-key="brand" data-font-label="ยี่ห้อ (VIVO)">VIVO</div>
+            <div class="sinthanee-logo-wrap" id="card-logo"></div>
+          </div>
+          <div class="card-body" id="card-body"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="right-panel">
+      <div class="drag-controls">
+        <div class="drag-controls-row">
+          <button type="button" class="btn-drag-toggle" id="btn-drag-toggle" onclick="toggleDragMode()">เปิดโหมดลากจัดตำแหน่ง / ปรับขนาด</button>
+          <button type="button" class="btn-drag-reset" onclick="resetOffsets()">รีเซ็ตป้ายนี้</button>
+        </div>
+        <div class="drag-status" id="drag-status">ปิดอยู่ • กดเปิดแล้วคลิกลากยี่ห้อ ชื่อรุ่น ความจุ ราคา กล่องดาวน์ หรือยืดมุมตารางได้</div>
+      </div>
+
+      <div class="table-size-panel">
+        <div class="table-size-title">ปรับความสูงตาราง (px)</div>
+        <div class="table-size-grid">
+          <div>
+            <label for="input-th-height">ความสูงหัวตาราง (จำนวนเดือน / ผ่อน)</label>
+            <input type="number" id="input-th-height" min="1" step="1" value="18" oninput="updateTableRowHeight('thHeight', this.value)" />
+          </div>
+          <div>
+            <label for="input-td-height">ความสูงแถวค่างวด (15 ด. / 990 ฯลฯ)</label>
+            <input type="number" id="input-td-height" min="1" step="1" value="22" oninput="updateTableRowHeight('tdHeight', this.value)" />
+          </div>
+        </div>
+        <div class="table-size-actions">
+          <button type="button" class="btn-table-reset" onclick="resetTableHeights()">รีเซ็ตความสูงตาราง</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-action btn-print" onclick="printAllCards()">พิมพ์ป้าย</button>
+        <button class="btn-action btn-save" onclick="saveAsImage()">บันทึกเป็นรูป</button>
+        <button class="btn-action btn-reset" onclick="resetCurrentMode()">รีเซ็ตป้ายนี้เป็นข้อมูลตัวอย่าง</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- พื้นที่สำหรับแสดงป้ายทั้งหมดตอนสั่งพิมพ์ (A4 แนวนอน) -->
+  <div class="print-sheet" id="printSheet"></div>
+
+  <!-- Pop-up Modal สำหรับเลือกตัวเลือกจากบนลงล่าง -->
+  <div class="modal-backdrop" id="pickerModal" onclick="closePickerOnBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="pickerTitle">เลือกตัวเลือก</div>
+        <button type="button" class="modal-close" onclick="closePicker()">×</button>
+      </div>
+      <div class="modal-list" id="pickerList"></div>
+    </div>
+  </div>
+
+  <script>
+    const defaultLogoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAERAyADASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAEJAggDBgcFBP/EAGkQAAEDAwIDAwQGEA8MCAUFAAEAAgMEBREGBwgSITFBURNhcYEJFCIykdIVGBk4QmJydXaSlbGys7TTFhcjMzdDRlJTVFeCocLRJCcoRVVWc3SDhZTBNDZjZGWipMMlREeEoyY1ZpPj/8QAHAEBAAIDAQEBAAAAAAAAAAAAAAEFAgMEBgcI/8QAQxEBAAECAwIJCAcHAwUAAAAAAAECAwQFESExBgcVQVFhcZHREhMyUoGhsdIUFyJCksHwIzNEU1SCoiQ08UNicrLi/9oADAMBAAIRAxEAPwDf5ERAREQEREBERARCsT1QD2oiICIskEYUYWSKBipTs7VGVIy7k7lGQmUEooymQglFGUyEEomQiAiIgIiICIiAiIgIiICIiAiIgIiICxKyWJQEREEhCOqhSEEoiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiKMhBKKMplBKKMqchAREyEBEyEQEREBERAREQEREBERAREQEREBERAREQEREBEUEoB7UwoUhAwpwERARFBKCVGViSsS5Bmoyvhal1hpfR9sNw1TqC3WenxkPrJ2x831IPVx8wBXhOqOM/bW0vfDpy3XfUcrTgSRxilgP8APk90fUxarl6i36c6O/B5Xi8bP+ntzV16bO/c2Syo5h4haJ37jV3Cr+Zlg09YbPGfeulD6uQeslrf/Kug3PiT3supPldd1VK0/QUMENOB62sz/SuOvM7MbtZeow3AHMrsa1zTT2zr8In4rK8nHTJ9SZPgfgVV9TupufXOzV7iapkz43OVo+AOC/H+jnXDnZfrXUbj4m5z/HWqc2o5qVtb4s8TV6V+nula7k+B+BMnwPwKqZuudcA9NaaiH+85/jrmbr3Xg7Nb6kx9dJ/jrHlen1XTTxV4ir+Jp/DPitTz5j8CZ8x+BVYDX+vs9NcalH+9J/jLkG4Ovx+7nUv3Un+MonOKPVlup4pcTV/E090rTM+Y/AmT51VqNxNwQemutS/dOf4y5BuRuEP3dal+6c3xlHLFHqy3U8T2Lndiae6Vo2T50yfOqvBuXuIP3eal+6c3xlkNzdxv8/dS/dOb4ycsUerLL6m8b/U090rQslM+YqsAbobkD932pvunN8ZT+mnuV/n/AKm+6U3xlPLFHqyfU3jf6mjulZ9nzFM+YqsIbqbmD/6gam+6U3xlI3W3NHZuDqb7pS/GU8r0erKPqbx39TR3Ss8yfBRkqscbtboDs3C1N90pfjKf03d0h/8AUPU33Rl/tTlej1ZR9TmP/qKO6rwWb59KEqsobv7qDs3D1L90Jf7VkN4d1R2bh6l+6En9qcsUerPuR9TeYf1FH+Xgszz50Dh4qs9u8O657NxNSf8AHv8A7V9jT2vt8NU6jpbFYNa6prrhVO5YoI61+T4kknDWjtLj0AUxm9EzpFMtV7iixtmiblzE24iNszOukR17FjWUXStstJag0no9lPqvVdx1HeZ8SVNRVTukjjdj9biB7Gjx7XHqcdAO6q1pmZiJmNHyrFWqLV2q3briuInTWNYieuNdugsVksVk0CIiB3qQoUhBKIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAoJ8EPaoQEREBERAREQEREBERATuREDKnKhEGSKAVKAiIgIiICIiAiIgIiICIiAiKCgjOUwiIGFkoAUoCIsSUAlYkoStXd8+LS16PnqdK7dGmu9+YTFUXB3u6Wid2EDH67IPD3oPaSei13LtNuPKql14LA3sbc81Yp1n3R2vctfbm6L20sXyU1he4aFrwfI0493PUEd0cY90709g7yFp5uNxnawv75rft/b26boDlorZw2asePEdrI/UHHzrXK/ajveqtQT3zUd0qrncag5kqaqTncfMO4NHc0YA7gvnghU9/H117KNke99IyrgrhcNpXf+3V17o9nP7e59K53m6366yXS+XOsuVbIcvqayZ0sh/nOJPqX5h29VwgrkBVbPS9xZ2RERucoPRZNK4ws29qwlYWnK09yzBXGFyDtWMrC2zB6rkaVxjtWYzlYysLblae5Z56rjCzWDuts85UoB0U4OcIsLUoCnqmOqEZUauqKkoo71IBUshFkAnL5lOpqxUhSGrNsZJTUmWAGe5cjI89y+habLc71dYrZZ7fVXCtlOI6aliMkjvUO7z9i2b2x4TKuodDd9y6j2tD0c2zUcmZHeaWUdG/UsyfpgttjDXL86UR4PPZ7woy/Jbfl4y5pPNTG2qeyPz2R1vDdudrNWbl3v2jp2ixTRuAqbjOC2nph9M7vd4MHU+YdVvZtbtFpjaywuprRGaq4ztAq7nO0eVnI7h+8YD2NHryeq7lZ7LarBZoLTZbfTUFDA3lip6eMMY0egd/n7Sv3r0eEwFGH2ztq6fB+dOFnDvGZ9M2af2dj1Y3z11Tz9m6OudoiIu94YWKyPYsUBERAUhQpGUEoiICIiAiIgIiICYREBERAREQEREBERAREQEREBERAREQQQoWSEZQYopwnVBCYREDCIiAiIgImEQEwiICIiAiIgkFSsR2rJAREQEREBERAREQEREBERAwFGApRARFBQCVxvcGgknA86yK0+4tN+paRtVtToyu5J3t5L3XQu6xtI/6MwjscQfdnuB5e0nGq9eptU+VU7suwFzHXos2/bPRHS+BxIcUMt2nrNv9triY7c0uguN6p34dVHsdFA4dkfaHPHV3YOnU6k4HYAB4Y7k5MDp2DwTHeqG7em7V5VT6xgMFawNqLNmO2eeZ6ZSO0LMBYtPVcrcLRK0tgC5GrFoyuQBa5WNpm1cg7cLBgXMGnwKwl32pAFyALFvTt6elcgczve0ekhYTKytbUtHVcrR0XG18f8Iz7YLlY5pOA4O9BysZd9EMgAs8HCzjhlk6Mgld9Sxx/wCS/ZFa7lKQIrZXP+ppnn7wUaS66LlFO+X5AEK+1DpXUsw/UdNXmT6igmP3mr90O3mvKn9Y0RqOTw5bZN8VTFFU7odFOOw1HpXKY9sOsd/RSB0XdoNn906jHktvNSel1C9o/pAX1aXYHeKqcBFoG5Nz3zPii/CeFlFi7O6me6WNefZZb9PE0R/fT4vNOVZBq9soOFreCrwJ7LbaEHvqbhH09TOYruNq4NNVTOabzrCz0bT2ilgkqCPtuQLbTgcRVuon4KrEcOciw+2vFUz2T5X/AK6tZGsz3LlMbWty4gDxPRbq2Tg90JR4fe79e7q4drGOZTMPqaC7/wAy9S01s5tppJzZLJo62Rzt7KieP2xLnx55OYj1Lqt5Req9KYh5XH8beVWdYw1FVyezyY752/4tCdK7T7ga0ew6d0pcKmBx/wClSs8hAP8AaPwD6sr3/RPB3gx1ev8AUWR0Jt9p6D0OmcM/atHpW2AaAAB2DsClWVnKrNG2r7Uvnmb8aWb42Jow2lmnq21fin8oh13SehdJ6HtfyP0tYqS2xEe7dE3Mkvne85c4+kldhwmUyrKmmKY0jc+dXr1y/XNy7VNVU75mdZn2ylETKlqEREEHsULIqMIIRSoQFI7VCDtQZIiIIKlEQEREBERAUdcqUQRjopREBERAREQFClEDCIiAiIgJ1REEKURAREQFBOUPYoz5j8CAnenw/AiCcBTgeCxU5KCUWKZKDJQVGSiAiE+Y/Auibv7qWXZvamt13frfcK6kpZYoTT0TW+Ue6R4YPfkADrkklB3tThfB0Xqqg1zt1Y9ZWuGohorxQw18MVQAJGMkYHAOAJGRnrgkL76CCFCyRBislGApQEREBERAREQEREBERAREQEREBYElZnsXG+SOKJ0kj2sa0Euc44AA7SSg8g4iN4I9pdq5auhljOobkXUtqicM8r8e6mI/exg587i0d6rQmrJ6qqlqaqaSeaV7pJJZHcznucclzj3kkkk+dey7r6j1JxCcQlYNIWutvEEGaO1UtKzm5adrj+qu7mB7svLnEDBaM9F6noDgfrKmOKu3J1J7TBw42uzkPkHmfO4YB+pafSqW95eKrmKI2Q+kZdOFyTCxOIq0uVbZjn6o06vjq1E5mAZc4NHiThdm0/t1rrVmHaa0bfLow/ttNRvMf25Ab/St4JaXhU2LdyTx6cjusI7JAbpX8w8R7tzT9qF1XUPHJpWj5oNJaKu1yDRhktfMyjj+1bzux8Cx+iW6P3lfc2RneLxH+zw0zHTVsj9e14nZ+Ebe26tY+awW+0sd1zcLhG0j0tj5yu82vga1lIWm9a7sVGD2tpKaWoI9buQL49242906zLLVZNM2tncfIy1Dx63PA/oXTrhxTb6XLIOt3UjT9DR0UEWPXyE/0qdcLT0y2028+v7qqKPf+UverdwNabjwbnuDeanxFLRwwj1cxeu2UXBjtJTNb7ZqdUVrh2mStawH1MjC03q97d4K/IqNy9TYPaI610Y+BuF8efcDcCqdmp11qaUn9/dJz/XUfSMNTutuinJM6u+ljdOyPDRYDR8KeyFLjymlKqqI/jFwqHZ+BwX2IOHHZGn6s26tZx/CmWT8J5Vbj9Taom/XtSXmT6uulP8AWXCbpdZR+qXOuf8AVVDz/wA1H06zG61Hu8GyOCOZ3fTx9X+XzLOIdmdnKA+4290qzH8JRxn8JfrZo/aag6M0xoynx/3Slb98KrkyzPOXyyO9LyU5ATktB9SnlKiN1uP17G+ni+v3PTx1U+yfnWlt/SuoveDR1Pjw9qswuQap2zpezUWkYceFZTN/5qrIRt/et+BZiPzD4FHKsxuoj9ex0U8V9FfpYuqf7f8A6WlO3I2zp/fa60rHjwuMH/Jy/PJvDtXD0fuNpoei4Rn7xVYLQR4fAuVod2rGc4r9WHXb4pMHPpYmruhZe/fHaKP324liP1NVzfeX537/AOzsfvtwLWfqTI77zVW2C7xKyBOe0rCc3u9Ee920cUGXTvv1/wCPgsbk4idl2DJ13Ru+pgnd95i/M/iU2UZ+7JrvqaGoP9RV3jm8Ss2tce8qOV73RHv8XRTxQZRG+9c76flWCP4otl2Hpqeof9Tbp/iL0HROubBuBpw33TUtTPQeVdC2aanfDzubjPKHAEgE4z2ZBHcq7ds9ubxuXr2m07a2OZFkSVlZjLaWEH3Tz5+5o7zjzqyPTmn7XpbS1Dp6y0wp6ChhbDDH2kAd5PeScknvJJVlgcTexGtVcREPnXDvg5k2QeRhsHXXVenbOsxMU09elMbZ5tu72PqIiKxfOBQVKjCCEU4UYQPWnVEQTkqE6ogZREQFOExhEEY8yyAwiICIiCMplSiCO9SiICIiAmeiIgjKlEQEREBERAUZUogIiICIiAiIgIiICIiDjnliggfNPIyONgLnPeQA0DqSSewKtvVu2XDdbtV1wuPGBeRUS1D3vZStfWhhc4kgyRczSRnqcqxTUdus930jdLXqGOGS0VdJLBWsncGxmFzC2TmJ6AcpOT3LS2kZ7HXoikdYqirsl4njyyWsnjrLi+Q+PlWNLPtMBB5pZLVw7be7xaIutDxIaw1RObrSzsht9MTDHiUY9svc8cjCRhzQHO5Sfc9VYLetxdCaa1bb9L6i1hZbXeriW+1LfV1bI5p+ZxY3laTk5cC0eJGAq0tLV+1th9kh0hU7J1LK/SVZdaSGKOrge9sBnHk5WNE7ef3JdzNceoOMHovQOMN2PZFNtwO6ntOfP/8AEJEFiVTU09HRS1dXPHBBCx0kksjg1rGtGS4k9gABJK6/pHcHROvqCordFaptV/p6aQRTSW6obMI3kZAdjsJHYvz7ljOzGsO0/wDwWu/J5FpPwIWm8X3h83fs1gr/AGhdq6OOmo6skt8hM+lmax+R1GHEHI7EG12p+JfYnRt7ls+odzLLBXQuLJYIHPqnROHa13kmuDSO8HqF9rRW9e1O4tV7U0Xr2yXerxkUkVQGTkePkn4fj1KujbK3aL2EvV3s3E5sBebi+aZoprxJTe2IYWgYLWNLhE9pPXna4nuwtq9jLVwdaw3VotabQ0lvo9VW+GV7LeTNTyMDm8rpBTynlJa1xHMzIHN6EHqOoOJvYXTF5ktV53QsUdXG4skjp3vqeRw7WuMTXAEd4JXoGl9WaZ1rpuHUGk77QXm2TEhlVRTCRhI7WkjsI7wcELyau4ReHyv+TElTt/TOqbrPNUTVXtmYSRPkcXExe7xGAT0DRgeC1o9jpulwpNfbg6YbVSPt4gp6kROPQSNmdHzgdxLTg+OB4BB6puHsjtxxGb3Xa8ad3+rI7pRwR01ZZrLVxzil8mTGTyhwLQXdv0xPivP9a8Fe2mj7Ayu1/wARF4tNtmmELJLsYmxSSYLg0Bz+pwCfUV13gPy7i+3Fz/k2p/Lo16L7I+MbE6TI/wAvH8mkQbUbbWWy6a2e0vp/Tt1+S1poLXT09HcA5rhVRNjAZIC3oQ4YPTp1Xa15tw+tA4VNucDp+hyh/ENXpKAiIgKMoVCDJFipyglEyiAiIgIiICIiAiIgIiIIK6tuDp+7aq0BcNM2i5C2vubBST1oGXwQPOJSwd7yzma3uBdk9i7Se1dd1vq+16D2/u+rrw4ijttO6d7W++kI6NY36Zzi1o85WNWmk67myz5fnKfNxrVrGnbzPMrze9ouFvbKKlpKGOjMrcU9DTYfW3KRowXPcepx3vdhrewdwWnO5fE1uZuRNPSfJJ2n7I8kNtlrkczmb4Sy9HyHxHRv0q6FrvXN93F11W6r1JUGWtqne5YCeSnjHvYox3MaOnnOSepK61y57FSXsVNf2adlL6hlmQ28P+2xH27s7Zmduk9XinmHXAAycnzqO1OV3gmOq5NHoNU4BUgdexBhcgGVjLbbQFygIGLkDPMtcysLU6DRkLkaOqNauQN6rCZWVqRoXI0I1q5A1Y6rG1KMLMDopDVyNZ4hYzKwtSxAwuRoyFIZ1WbIysNVhaljhZsb1XII89gX1LHp+86iuzLZYLVWXOsd2QUkRkd6TjsHnOAkazOkOub1Fqia650iOedz5rY8ruu3W2GqtytRi2ado/1GNw9tXCYEQUrT3uPe7waOp9HVe37c8I9zq5YbnuPXChphh3yJoZA6Z/mklHRnobk+cLa6w6esumLFBZtP2ynt1BAMR09OzlaPEnvJPeTknvVrhMqrr+1d2R0c75dwo40MLg6asPlcxcuet92Pmns2dc7nwNtttdPbZaQZZLHEXyPIfV1sgHlaqTHvneAHYGjoB6ye5phF6GiiKIimmNIfAMTibuKu1X79U1V1TrMzvmRERZNAiIgImEQQmE6JlARMhRlBPeneoU4QERAglFGQmQglFGQoz5kGSLHKZQZIoymQglFGQmUEoiYQEUYToglEyEQEUIEEoiIGVHVSoQSiIgIoyiCUUdhRBKImQg8M4v7Vqi88HuraHScNTUVZZDJPBSgmSWmZMx0zQB1PuASR3tDgtVeG7XPCHQ7S6e0xrzSNtrNb1dZ7Vq33KzGtM0kkxbG5srgWsjDXMGMjGD0PabHOhC663QOhWX03pui9PNufP5T28LbCJubx5+Xmz58oK+d0dJ6d0h7KtoKy6XsNuslv+SFnlbSUFO2CLmMnunBrQB1I6ldg47NPXzTPEdoXeD5Fz1lgpIaWCWWMYayanqXS+Tc7sYXteOUntw7wW/8ALbrfPXx101FTSVMXRk74muez0OIyO0rKro6S4UMtFXU0NVTSt5ZIZmB7HjwLT0I9KDTzcHjg251VtbX6Y20suoNQ6pvtHLQ01tdQuj8i6VhaTIQTzcoJOGZzjtA6roPAtQ3m7cOe8dp03VSUl4q4mU9BUxyeTdFO6lmbG4PHvSHY6js7VvXZtFaO07VPqdP6TsdpmeMPloKCKnc4ecsaCV9Sjttut8b46ChpqVr3czmwRNjDj4nAGSg0G4deKiybaaMvu2/ERcNUR32muMknl7xDNXu5HMY0wPa7me0tcxxwRynm6FdJ0lJaN2vZLLJqzYfTVTa9O0NZT1ldUQ0vtaIRsb/dErmN6RiQZYG9C4nsy4qxy96L0dqWZkupNKWS8PYMNdcaGKoLR4AvacL9tosdlsFD7SsVooLZTZz5Cip2QMz9SwAIP2tjAaAVXl7HowDe3cY497Rxg+b+6Xf2Kw/K/LS2630UkslHQ01O+U5kdFE1hefOQOvae3xQVmbSa5o+FTjU1pT7p2u5UtLWx1FI2pp4S/DH1Imina3oXxua3tbkjI6dCFz8X/ERY99dGW+17fWG7VGnbHWiqrr9V05hj8vIx0ccTQezILz7rBOOgwCTY/e9K6Y1LFHHqLTtpu8cfVjLhRx1AZ6A9pws6bTWnqKyi0UdittPb2u5hRxUsbIQfHkA5c+pB0vh9OeFXbn7G6D8Q1ekrGOOOKJscbGsY0BrWtGAAOwALJAREQYoiICIiBnCkBQpHYglERAREQEREBERAREQQVrFxu3iSj2RtFlieWtud3Z5XBxzMijfJg/zuQ+pbOlatccdqmqdn9PXWIEto7xyPx3CSF4B+FoHrXPitfNVaLfIYpnMLXldP/HvaIGPA6KY4ZZZmQwxPkkkcGsZG0uc9x7AAOpPmC+hZLLd9R6moNP2WjfWXGumbT08De173Hp17gOpJ7gCe5bq2aybdcL2naVslDBqbcKqh55KkgAQg/vCQfJRZyBgc78Enp2VGHw9V6dm59EzfObOXUR5W2qd0ePRDwLRnCvvFq+CKqmslPp6jk6ia9ymF5HiIWgv+EBew2fgUi8i1+oNxJjJ9FHbraGgeh0jj95fGv8AvtuVqCZ5GoH2uBxJEFsaIAP53V5+FdOn1RqipkMk+pr1I49cvr5T/WVpTgLUb9rw9/hVj7k/YqimOqPHV7jBwObbtYPbGp9Vyu7y2SBg+DyRXJJwQbaEYi1Nqth880Dv/aXiVFrXWlA8OotW3yE56cldL97mXv8AttRcRF3ZDW1uo32y2Pw4OvcDZpZG+LY8B/rcWrZ9EterDj5ezDXXz0uvz8DmkDkUmudQRHu8rBBJ94BfJq+BkYJoNy357hUWoH+lsq28o46mKhijrKhtROG4fK2PyYcfENycfCufCwnA2J+66LfCjNaN173Uz+TSCo4INYxk+09dWKYf9tSzR/eLl8mq4M91acn2vc9MVY+lqpY8/bRLfXATAWqctsTze93W+G+a0b64ntpj8tFek3CdvTCcR2S1VHniucf9YBfgm4Zd7oDg6IMmO+Kupnf+4rGsKC0eC1zlNnpl32+MXM6N9FE+yfmVvjhz3rBx+l/Wf8TT/nF+2m4aN7Zzj9BXkvPNX07f66sT5R4KeUKOSLPTLp+s3NI3W6O6r5mhNv4TN3at4FVBY7eD2mev58epjXLulo4Lru+QOvuu6Knb3soKJ0p9Tnub95bhYXx7pb7y4uqbJdWwT9vkKuPy0D/SAQ5vpafUVnRleHp5tfa5b/GRndyNKK6aOymPz1eR6a4UNrbK5kt1huOoJm9f7vqOWPP+jjDQfQSV7FZrBZNPW4UFhtFFbaVv7TSQtib6w0dfWum1G5VVpqrZS6801VWprncrLhRu9tUknocAHN9BGV3Gz6hsmoKX2xZbrS1sff5GQEt9I7R6wuy3Yt2vQpiHlswznH5jOuMvVV9UzOnsjdHc+mB5lKxz50ytqtZIozkIglERAREQFBKlQc5QYkgDqQnO094Wh3HDxA7o7ebvWXRehtST2Gi+RLLjPLSMZ5WeR8sjAHOcCQ1ojGAMdSc56Y1ep+LTiIpqqOdm6d5eY3BwbKIntOO4tLMEeYoLk1BIHaQF1TbXVFdrTZbSurq6GKGru9opa+aOL3jXyRNc4N82ScKuTiK4o97rbxK6t0/p3W9bY7TaLhJb6WjoWsY0NjPLzOJaS5ziCSSe/AwAgtGDmnsIysgVUnttxnbzaX3Itt01Zq+46lsTZQyvtlUI3eVhJw4sPKC14HVpz2gA9CVazp++2nU+lrfqKw10VdbLhAyppqmI5bJG8ZB/p7O0HIQfT7lCgleCcX+6OqtqeGuov+japtFdqq4QW6OsLGvdTteHuc9gcCObEeASDjmz2gIPe+Zv74fCgIPYVTR8tZxD/wAq1++2j+It9+DHd/W26OxF8r9cXAXS42avdTx1r2NY+aMwtkaJOUAEgkjmxkjGeoyg2g5h4hRzt8Qqdrrxd8Q1yvdVXjcu5UYmkc8U1GyOOGIE9Gsby9AB065PiSV+L5a3iH/lWv320fxEFy3O3xHwpzt8R8Kpp+Wt4hv5Vr99tH8RR8tbxDfyrX77aP4iC5jnb++HwoHNPQEKmj5a3iH/AJVr99tH8Rfqt/FzxD0FzgrBuddagwvEnkalkUkUmOvK9pZ1B7CguO7lHM398PhWunFLu9q7b3hHpdZ6RqYrfebrNR0wqWsDzTCaN0j3MDgRzYbygkHGc9qrz+Wt4h/5Vr99tH8RBcyD4FStXeCHd7W26+0N6frq5/JWutNxbTxVz2NZLJG+MPDX8oAJac+6xkgjPZlbQ+hAJWJIHaQFKrn4xeJHd3R/ErX6H0bqupsFqtVNTkMomMDp3yxNlc97nNJPvw0DOAB4koLF+ZviPhWQPRU42ri74hrZeaavO5VzrBBIJDTVjI5IpQD1Y9vL1BHTpg9ehBVwNmrvkpp+huXk/J+2qeOfkznl5mB2M+tB+5OxPOod6EEHsySo5m+IWmfHDxFaq2yksOhdvr461XmsjdcLhVwNa6WKAHkiY0uB5edweScZwwdxK01bxXcQ4eD+mtfeh8Y/iILlwR4qcryDhp3XO8fDvZtV108b71FzUN1EYDQKmPAc7A6DnaWSYHT3fmXr/oQSsSe9T3Lw7iy3K1PtZwy3XUmj6hlJd31MFFDVuYHmnEjsOe1rgQXYBAyCATnuQe38ze9w+FTkeKpn+Wr4h+39Na/fbR/EW7nBfxM3DdO21egtwLo2p1bQsNRSVkgax1wpvogQAAZIyeuB1aQfoXFBt6ChUHs6LEuw0lBJIHaQE5mk4BCrD4l+KHeqzcTWqdNaY1pV2K0Wiq9o01JQsjaCGtGXvcWkuc4knqcDoAumbc8W2/lNurp83DX9fd6KSvhhqKGuZG+KeN8jWuafcgg4Jw4EEFBbgoJb4hfkuFS6htNVW45/IRPl5c45uVpOP6FT/duLziGud7qrgNyblRNnkMjaWjZHHFCCejGN5egA6dcnp1JKC4rmZ++CczfEfCqaflreIf8AlWv320fxE+Wt4hv5Vr99tH8RBcvzN/fD4U5hn3wVNHy1vEP/ACrX77aP4iyZxW8Q/OCN1r7295jP9RBctkqMjvIyvI9l9yL7qzg9sW5GohFVXeS0z1NQ5jRG2Z8JkbzEDo0u8mCcdMk4AVZ904u+Ie5XiorzuXc6Tyzy8U9GyKKKIHsaxvL0A7OpJ8SSguL5m+I+FOZviFTR8tbxDfyrX77aP4in5a3iG/lWv320fxEFy/M3xHwpzDxCpo+Wt4hv5Vr99tH8RZR8V3EQ2Vrm7q3wkEEZ8kR8BZ1QXLgqe9eebF6xvG4HDtpDWN/MRudytzJqp0LORr5AS0uDR0GeXOB0Gei9D70BERBiiIgIiICyHYsVkgIiICIiAiIgIiICIiAvPd7tEya/2I1FpqmjD66Sm8vRjGT5eIiSMD0lvL/OXoSgjIWNVMVRNMtlm7VZuU3KN8TE9zRDgn07TXDdDUOq6+nwbLQNji5x1jkmc4OPmIZG5v8AOK63qy+1OqNZ3PUNa4umrah0vU+9bnDGjzBoaPUtrtF7eDQPELrR1vgEdi1fSR10PKMCCpY9wni9B8sJG+lw+hWo11tlVaL7W2itjLJ6OofTyNPcWOLf+S1YS35u35KzzzFxi8V56mdkxGnVs2x7J1fgwM9CshzdwJ9CFrR2LtW2lFDcN4dMUNUxr6eW5Q87XdjgHc2PWQF0qhspstsvQaZtNLqbU1Eye/zNEsUMrQ5tCD1AAP7Zjtd3dg7yfbA0KGnOFn3LEETKICIiAiIgIiICIiDhq6WmraOSlrKeKogkHK+KVoc1w8CD0K8R1rshVU9S6+7dVktFVM917RExjP8AspM5b9S4484XuijCROg1csm+OutKXB1p1ZQOubYHcksdU3yFVH/Oxh384dfFe3aP3R0frMMhttyEFcR1oavEc3qGcP8A5pK5tdbd6e13bDFcoPIVrGkQV8LR5WPzH9836U+rHatQ9daL1DoK/ihu8GI3Eupa2LPk5wO9p7nDvaeo/pU7xvV61OVp5oXiC1Xpd8VBfue/WtuG4lfipiH0sh996HfCFs9pDXGm9cWf5IaeuLKgNx5WB3uJYT4PYeo9PYe4lJjQdlypWKntCgPUpREBQQpRBV37Ip89NaPsbp/yioWovetuvZFPnp7T9jdP+UVC1FQXb7CfOsbdfY1Qfk7FU1xIHPFtuN9kFX+MKtm2D+dY26+xqg/J2KpniQ6cW+432QVf4woPLuq3g4DuIF1jvzNltV1uLbcJS+xTyu6QVLurqfJ7GydS3wfkfRrSBclPUz0tTHUU0skU0bg9kkbi1zHA5BBHYQRkFBfqG9M5WqnshAA4Sqb7IKT8XMu28KG/8O9u0LI7tURt1bZWsprrF0BnGMMqWjweAc+Dw4dhGen+yDnPCVT/AGQUn4uZBVpkKyL2ORjJ9j9ZwvaSx96a1wz3GmaCq2x2qyj2N39hjWH17Z+TsQdfu3satDPeqmWy7rTUlA+QuggqrSJpI29zXPErQ4jxwM+C/H8zQk794W/cL/8A3VgSFBRFrrTA0ZufqLSArfbvyHuVRb/bPk/J+W8lI5nPy5PLnlzjJwvzaWsR1LrizadFQKb5J18FEJy3n8n5WRrObGRnHNnGe5dq30P+E/uJ9klw/KHr5u1nXfLRf1+ofyiNBuT8zTqcdN4YfuGfz6/Rb/Y1GsulO+6btumog8GaOms3k5Hs7w1zpiGk+JBx4Fb+DsPpU9UGpHH1QwW7g3t1BStLYae90UMYJyQ1sMzR19AVXCtP9kK+dKpvsgpPxcyqwCCyL2Nv9ibWn13h/EBbt+ZaSexuAjaXWnQ//vEPd/2AW7OfMfgQTjtVR3HGf8N3VfmgofySJW4Z6dh+BVHccQPy72rO39ZofyOJBruO0+hXx6TGNB2Uf9wp/wAU1UNjt9Svk0mf/wBCWX/UIPxTUH2Oq/NWVtNb7fPXVs7IKaCN0ssrzhsbGglzifAAEr9ORhaw8dG57dC8NU+m6GpEd21VIbbGGnDm0wAdUP8ARy8sf+1QVxb17kVO7G+2o9czl4hrqoikjf8AtVMz3ELcdx5GtJ85K8+Kkty7AXoGsdpNQaK2m0Nr25g+0dW0889OzkIMPk5MNDj9OwtkHmPmQbCex87nHTm89x25uFRy0OpIPKUoeejayEFwA8OePnHnLWqzYA47VQ3pnUdy0nrK1ams0phuFsq4qyneO6SNwc3PmyMHzEq8LQesbZr/AG0ses7O4Gju1FHVxtzks5h7ph87XczT52lB2MdFrBx8n/A8rPrtRfhOWzy1g4+QflPqv67UX4TkFUeV9nSWqb5onW1s1ZputfR3S21Dammmb3OHcR3tIyCOwgkd6+Py4PVM4QXabJbr2bejZ6261tHJFLIPI19EHZNHUtA8pEfN1Dmnva5pXouMMPoVQPCnv9UbI7wRuuk0jtJ3gsprtCMkRDPuKlo/fRknPi0uHbjFu8FXDW0EdXSTxzwTRiSKWJwcyRpGQ5pHaCCCCgpq4pMfLh7hfXiT7zV59oj9kvT31zpvxzV6BxSZ+XD3C+vEn3mroGh/2TNPfXOm/HNQXl3/AP6p3T/VZvwHKhU9qvqv/wD1Sun+qzfgOVC6D0LZDa128u9lq29Zem2d1wZO8Vrqfy4Z5KF0mOTmbnPJjt71tp8zRq/5YIfuGfz68R4Hj/hvaSx/A135HKrc+5BX38zSqv5YIvuGfz6N9jRqxICd4YuXPXFjOfx6sEz6UzkdEHmtp0Dbdr+FuXQVoqZ6qjtNkqYWz1GOeVxjke5xA6DLnOOB2AgdypPdg/AFe7rf9jTUP1sqfxLlRGcdPQEHouxm0sm9W8lFoGK+tsrqmCef246nM4b5NhfjkDm5zjHatrh7GjW/RbwQeqxn8+vH+BHJ4z7Lgf8AyFd+IKtmQV9/M0aru3gh+4Z/PqY/Y0asStL94YeXIzy2M5x//erBFGcjog6zt5om3bcbXWLQ9qqJ6iktFIyljmnI55MdS52OgJJJwOgzhdnT1IgIiIMSikhQgIikBAClEQEREBERAREQEREBERAREQYuaCQSB0WrnEltvPS3g7gWmAuo6jljuTWD9akHuWyn6Vww0nuIHitpV+erpKavoJqKtgjnp5mGOWKVvM17SMEEHtBCCts4B7F+20XSrs2oKG70OPbFFUR1Eee9zHBwHrxj1r1fdzYyv0VUz3/TkUtZp1zi5zBl0lD5nd7o/B/d2O8T5AMDsWWosR09e6HUul6G/W2QPpa2Fs0Zz1Ge1p84OQfOCvrDsWoexe640fcjpy/z8tiq5OZkzj0o5T9EfpHd/gevituWSMexr2ODmuGQWnII8ViM0TKICIiAmERBGFKIgIiICIiCCMr5Oo9M2bVenp7JfaNlTSTD3p6OY7uc09rXDuIX10PYg0U3N26uW3Wp/aNUTPQT5fR1mMCVo7QfB46ZHoI6FdSs+obvpy9Q3ax3CeirYT7iaJ2DjvBHY4HvByCt7dwdFUGvtDVmn60NZI8eUppyMmCYe9ePvHxBIWg1wt1ZbLpU26viMVTTSuhmjP0L2kgj4QpiRt7tJvrb9c+SsV/bFb9Q4wwNOIqzHfHn3rvFh9We72QHzqtiGR0EzJonujkY4Oa9ji1zSDkEEdhB71uLsZu4NcWZ9gvs7Tf6GPmLz09txDp5T6odA4ecHvOEwPZMp3rEEHsWQKgMKcIiCrv2RT56e0/Y3T/lFQtRgtufZFPnprR9jdP+UVC1FQXcbBfOr7dfY1Qfk7FUxxIfPbbjfZBV/jCrZtgvnV9uun7mqD8nYqmuJD57fcb7IKv8YUHUdvqenrN2tL0lXTx1EE13pI5IZW8zJGmdgLXDvBBIIXrHFXsHVbJbwSi10zzpO8PfU2ifBIiGcvpnH99GSMZ7Wlp7c48t20cBvLpLp2Xqi/KGK5Dejaeyb0bP3PRV5DYnyjy1DW8uXUdS3Pk5R5upDh3tc4d6CobZrdS+7M7u2zW9kcZBA7yVZR82G1lM4jykTvSACD3ODT3LfLjV1hYNecB1j1fpmsbWWq53ijnp5R0ODHNlrh3OaQWuHcQQq69Y6RvmhNdXTSOp6R1JdbbUOp6iE9Rkdjmnva4EOB7wQe9fZpd0L9BsPcdp5z7ZslTc4btTh7zmknY1zX8n0rw4ZHi0EdpyHSR1Ksm9jd/YZ1h9e2fk7FWyM96sl9jd/YZ1h9e2fk7UG6+VBPcpUd6CkPfTpxQbifZJcPyh6+dtX+zpov6/UP5TGvo76/PP7ifZJcPyh6+dtX+zpov6/UH5TGgvNHZ61KgdnrUoNUPZCvnSqb7IKT8XMqsR6Fad7IV86XS/ZBSfi5lVkEH27HrTWWmKaWn01qy+WaGZwfJHbq+Wna9wGAXBjgCcdMlfU/TZ3V/lL1h92qn46994U+FrR+/mib/etR6hvltmt1cyljZbjFyua6MPy7nY45ye5bA/M39rh+7nWHw035pBoD+m1ur3bl6xH++qn4665drxeL9dpbpfbpW3OulAElVWzumlfgYGXuJJwAAOvYFZF8zg2sx11xrH7am/NLSLiG2zs+z/ABCXvQFjuFdXUVBHTuZPW8nlXGSBkhzygDoXkDog8tHb6lfLpTH6BLL/AKhB+KaqHOmfUVfFpUZ0LZsfxCD8U1B9dw6dFUdxqbmncTihudDRVPlbRptvyHpeU5a57CTO/wBJkLm57wxqsk4gNzGbScPeo9ZNka2uhp/a9vafo6qX3EXTvwTzkeDCqVZp5aiofPPK6SR7i973nJcSckk+JKDsm2+i7huJuzp/RFtDvL3atjpedoz5NhOXv9DWBzj6FaVxVbR0WrODav0/YaBrJdLU0dwtMLG5LWUzOV0Y7+sPOAPEBaIcJG5W2O027VfrjcN9yM9PRGmtkdFSeX5ZJDiSQnmHKQwco8fKO8FunJx98P0sTopDqV7HDlc11qyCD2gjnQVVcpyrG/Y7dzhc9C3vam41HNU2iQ3K3NcepppXYlaB4Nlw7/arQDWp02dw707R0s8mn3Vsr7caiLycggLiWNc3JwQCG+pds2E3Lm2m4g9N6z8q9tFBUiC4Mb9HSye4lGO/DTzDztCC7PoFq9x9O/wPqrH+V6L8Jy2cp5o6mnjngkbLFI0OZI05DmkZBB8COq1k4+Wj5T6q+u9F+E5BVHkrZnYrYKLe7hb16+0U8Q1bZbjBU2uUgA1A8i4yUzneD8DGex4b2Ala0EAFWMextOB2710P/Eqb8S5BXVPS1FJVyU1VDJBNE8skjkaWuY4HBaQeoIIwQrDuA7iEbc7O3ZPVlcPbtHG59gnld1mhAJfTZP0TOrmfS8w+gGep8ePD4bRd5N69I0OKCtkDL/TxN6QzuOG1OB2NecNd9Pg/RlaTWe8XTT+oaK+WWtmorjRTsqKaphPK+KRpy1wPiCAg9R4pHD5cLcIf+MSfgtXn2iD/AHy9PfXOm/HNX6dxNa1m4u5141rcKSGlrLrMKieKEksEha0OLc9gJBOO7OF+XRH7JenvrnTfjmoLzNQf9ULp/qk34DlQt3q+q/8A/VG6f6rN+A5UMe5GPQg/dY79fNM3uK86cvFfabjCHCOsoZ3QSsDgWuw9pBGQSD5iu3fp47znod2dbfduo+OvqcPW2do3g4g7LoC9V1bQUVeyofJUUXJ5VpjgfIMc4I6loB6di3a+ZwbXnr+jrWH/AKb82g0Q/Tw3mB/ZY1t92qj46tJ4Qtc6n3A4U7HfdXXKW53Rs9TSvrJuskzY5S1hefonYwCe04ycnJXkvzN/a8HP6OtX/wDpvza2g2x2303tNtnbtDaUjqBbqLnIkqZPKSyve4ue97sAEkk9gAHQAABB9HXHXbLUI/8ADKr8S9URkd+e4K93WwH6WmofrZU/iXKiMt7OvcEH0rFqTUGlryy76avVfaLhG1zGVdBUOgla1ww4BzSCAR0K7Ud8d6HDruzrX7tVHx19rhy2stG8m/dv0JfrhXUFHU01RM6eh5PKAxxl4A5wRgkeC3U+ZwbWn93OsPhpvzSDRBu9+87XBzd2Na5Hheqj46tP4Sdc6m3B4UtO6i1dcH3G6l9RTSVkg93M2KZzGOeR2u5QAT34yeuV4/8AM39r85GutX/+m/NraPbPbnTu1G2Ns0LpZk4ttA13K+pk55ZXvcXve84AJLnE9AAOwAAIO2oiICIiAiIgIiICIiAiIgIiICIiAiIgIiIHrREQEwiIMHsa9hY9oc0jBBGQQvBNyeHO33aWe9aGMNurnEvktz/c08p7+Q/tZPh730L35RgIK77rZrxp+8SWq9W6ooKyP30M7OU48R3EecZC9j2g3nqtLsh07qmSWpsvvYKj30lGPDxdH5u1vdkdFsnqTSWntXWv5H6htUFdEPeF4w+M+LHDq0+grwLV/DldKB0lZoyu+SMA6iiqnBkzR4Nf0a/18p9KkbH0dZS3ChhraGoiqKaZofHLE4Oa8HvBHav0A+K0+0jrfWO1t7dbqmlqGU3NzT2mua5gPi5mfeu84yD3grZfRu4Gm9b0PlLRVhtUxuZqKbDZovV3j6YZCTGg7WigFTkKAREQOvinXCZCICIiAiIgKMoSoQQexaQ7+0sFHv8A31lM0ASiGdwH790TS7+nr61uZf73bdOaeq73eKltNRUsZklkd4eAHe4noB3khV/6w1JVau19ddTVUZjfXTmRsROfJsGGsb6mgBTA+KQ7vX2dJagrdJa2tupKFxbJRTCRzc48ozsew+YtJC+OHeKh0jQ1xz3FTCFg1XrG2W7U2nrdUyMZT6gY9tBUE4DpmsEgjPndHzFvnYR3hdnyFqDxRXK4WHhw2vZBUvpr1T1dLUwStOHxPhpCeYehzmrYza3WsO4m0tj1hC1rH11MHTxN/ap2nllZ6ntdjzYXPTdiblVvoWV/AzRhLWLjdVMxPbE7O+Pg7mDlOuVAGCssrcrlXnsio/wpbP8AY3T/AJRULUQLbv2RT56Wz/Y3T/lFQtRg0lBdrsF86tt19jdB+TsVTXEj89vuN9kFX+MKtl2BGOFXbof/AMboPxDFU3xIj/C33F+yCr/GFB1TbX9mbSX16ovyhivUHUesqizbcgbyaTx3XmjP/wCdivTb2dPEoNQeOHh5br3Qx3P0rQ8+pLFAfbsELfdV9G3JPQdskfVw7y3mHXDQqwyeuMK/otDhgjKqo4zeHv8ASm3M/Rdpmh8npDUEznxMjb7mhqjlz4PM09Xs83M36BBq4rJfY3f2GtYfXtn5O1VtkY7VZH7G6f7zmsR/41H+TtQbsLE9qyUFBSHvt89DuJ9klw/KHr521f7Omi/r9Q/lMa+nvsP8KHcT7JLh+UPXzdqx/fy0X9fqD8pjQXmDs9ZUqB2etSg1Q9kK+dKpvsgpPxcyqyVp3shXzpdN9kFJ+LmVWKCyL2Nz9iPWf14i/Jwt2VpN7G5+xHrP68Rfk4W7SCD2KozjjGON7VmP4Gh/I4lbp3KozjkB+Xe1X/oKH8kiQa6jt9Svj0q7l0LZs/xCD8U1UPNI6g9uCrzotQWvS2ykWprzOIbdbbMysqJPCOOAOd68Dog0P9kR3T+SmvLJtVbqjNNaIxcrg1p6GplbiJhHiyIl3+1WkIwV2HXurblr/c2+a0uziau7VslW9uc8gc7LWDzNbytHmAXaeH7baTdbiJ0zo6SFz6GaqFRcCB0bSxe7lye7LW8o87gg65FttuHNCyaHQmp5I3tDmvZapyHA9QQQzqFkdstxx26A1SP901HxFedHEyONrGDla0YDR0AHgFngef4UFEF10Zq2xUIrb5pa9W2mc8RietoZYGFxyQ3me0DPQ9PMvidGnOFddxA7cs3U4ddT6OjiEldNSmot5Pa2qi/VIsHuy5vKfM4qlKRkjJnMexzHNJBa4YIPeCgtp4J90xuJwxUFsrqky3fTLhaKnmOXOiaM07/QY8Nz3mNy+bx9P/wPqoD/ACvRfhOWnvA/ub+gDiYpLJXVPk7Tqlgtc4ccNbPnmp3+nnyz/albicfAb8p7V+a7UX4TkFUSsY9jZGdu9dfXKl/EvVdJwT0Vi/sbB/vea6+uVL+Jeg3VvNlteodO1tjvdDDXW6ugfTVNNMMsljcMOaR4EFU48RWyVy2N3jq9OSCWay1Waq0Vzx+v05PvXH+EYfcu9R7HBXO9SvIeIzZC275bNVenJPJQXqlzV2iteP1ioA9649vk3j3LvUe1oQUxHxX3dEH++Xp7650345q/BebLdNPagrbHeqKWiuFDO+mqaaYYfFIw8rmnzghfQ0S3++Vp8/8AidN+OagvLv4zpK5/6rN+A5ULY7FfTfyBpK5n/us34DlQuewehBsPwPA/LvaS6ftNd+Ryq3LPZ0KoKhqKinmE1PPJFIOx8bi0j1hfq+Td5/ytXf8AEP8A7UF9nqKKhL5OXkf41rv+If8A2rkZfL4XtLbxXgg9vtl/T+lBeXrjH6WWofrZVfiXqiQkYGO3AVveyN6uuo/Y9bPeL9cKi4V0unqxklTUPL5JAzy0beZx6k8rWjJ6nHVVCuLeUYHXAQbJcCXN8ufZOn/yFd+IKtmz6VQTBVVNLMJqaolhkAwHxvLSPWF+r5OXrvu9f/xD/wC1BfZ6imceJ9SoT+Tt6/yvX/8AEP8A7VlHfr2yZj2Xm4McCCHNqXgg/CgvqByFK8t4cL1ddRcKmhbze7hPX3CotUZmqp3c0kpBLcucepOGjJPU9pXqSAiIgIiIHeiIgIiICIiAiIgIiICIiAiIo1BERNQRETUERFIZUHqpUFB8y8WGy6hoDRXu2UtfB3MnjDuXzg9oPnGF5Zd9gqCGubc9F3yrs9ZG7njZK9z2tP0rx7tv9K9lUEproPL7Xq3XulA2j1/pyouFGzoLzameXwPGRjevrAB8xXoVqvVpvlvFdaK+CsgPTnidnlPgR2tPmOCv1vexjDI5wa0Dq4nAHrXQb5r7aOw3M1t21bp2jrx758NU3y58zhGS53oOVjVXTTGtU6N9jC3sRV5Nmiap6omfg9BymfMvFbhxTbMULyyPUlVWEfxW3zOHwuaAviTcYe00RIZBqSbzsoWD78gWicXZj78d65o4K5xXGsYWv8Mx8WwvMo5gtdPlzNq84Ns1R6fakX51crOMjaNx93T6lj87qFh+9IojG2J+9DKrgnnFO/DV9zYbmCnK8Eh4vNmZD+qXK8Qf6S2vP4JK+pTcU2x1QOus3Qn/ALa31Df6izjE2Z3Vx3uavg9mlHpYav8ADPg9oz50z07V5bTcRGytUR5LcazNz/DOfF+E0L7tJu1thXAGk3D0vJnu+ScIP9Lgs4u0TuqjvcVzLsXb9O1VHbTPg7m97WML3ODWtGSScABeZ60310LpCOSKOvF6uDego7cRJg/Tye9b8JPmXb4tW6Sr4jHFqSyVTHjBaytheHDwxzdV8O4aA2tv3u6vTen5nHtfC1kbj64yFsiYctVFVPpRo1H3C3X1NuNcA66SNpbfE7mgt1OT5KM/vnE9Xu+mPqAXRyc+dbk1+wGz8xMntSaiH/Y3N7QPtnFdVuW1fDpp9rpr1rCCla3qW1N/jYfgGCk1RG9NFuuudKYmWrxb0znA8SvVdptn7lqq7wai1DTGg0tRn2xNPU/qYqg3rytzj3HT3T+wDOMns+/XbwcKu3mZNM2UanuMf62aanfUDm/01QQweluV4Tu3xL653UppLMGx2DTjjg2ujkLjOAegmk6F4+lADfMVzXcbbtxsnWV5gODmMxVUeXT5FPTOzujfP62uTiQ3fg3R3VDbLL5TTtmY6koHjoKhxIMkwHcHENDfpWg96964HdUSVeidUaUldkW+sirYWnubM0tcB5uaLP8AOWkDeV3attuBekk/RjrOqYD5FtFSRk93MZJCP6AVWYW5NeIiqd8vYZ5g7VjKKrNG6jTTvj46z3t2gcqcIB0Uq8fMHke8XDdtjvhcLfcdaUNcy4UEZgirbdU+QlMRPN5N2QQ5oJJGRkEnB6leZQ+x+bCRVDJHv1XMxrgTFJc2hrx4HljBwfMQVtSiD8drtVvstjo7NaqWOkoKKBlNT08Qw2KNjQ1rQPAAALwrcjg32Z3P3Aq9ZXqlvFBdK3Dqp1rrBCyd4GPKOa5jgHEAZIxntPXJWwKINb9GcD+x2itcW3VNHTX241dunbU08NyrhJCJGnLHFjWN5uUgEAnGQMgrY8Y7lKIC63rvQmmNydB1+j9X21tfaq1obJGSWua4HLXscOrXNIBBH3shdkRBql8z32G5s+2tX+j5JR/ml7ptVtJorZrQx0toihlgpHzOqZ5qiXys1RKQBzvd0ycNaAAAAB2dq7yiAiIg163D4MdldyNf1+sbtSXq33G4P8rV/IysEUc0nfIWOY4Bx78YyeuMklfn0RwS7IaE15bdWUNLfLjW26YVFNFc60SwslacseWNY3JacEZOMgdFsaiAOxERB1TcXbrSm6e39Zo3WVvNZbKkteQx5jkie05bIx46tcD3+cg5BIWv3zPjYb+M6u+6TPzS2sRB0baraPRWzWhzpbRFBLT0j5nVM81RKZZqiUgDne7pk4aAAAAAOztXeU6ogLxHdnhU2m3l1jHqnVVHc6a7CFsEtTbKryBna33vlAWuBIHQHAOMA5AGPbkQau2zgE2Ct14pq6WDUdwZBIJDS1lxBilwc8rw1jSWnvAIXveudBaf3B21uehb9HO20XGEQTMpJTC9rWua5vK4dmC1vTGOmCCOi7OiDVL5nvsPn/per/ulH+aXpezvDNthshfK+9aOprlNca2EUz6q5VInfHFzBxYzDWhoJDSemTyhexIgIiII7VrXqrgZ2N1ZrK5akqYdQW+ouFQ+pmgt9e2OESPPM4ta5juUEknGcDPTA6LZVEGrtp4B9i7RfaO6wy6rmkpJ2TsjluTeRxa4OAPLGDjI7iD5173rvQOmNydBV+jtX28V1qrmgSR8xY5rgeZr2OHVrmuAII/pGQuzog1S+Z7bDZz7a1f90o/zS9v2m2d0Psto2TTeh6GaGCec1FRPVS+VmqJMAAvdgdgAAAAA8Mkk9+RAynaERB4Xupwk7Qbva3fq3UdDc6K7yxtjqKi1VQg9s8ow10jS1wLgMDmwDgAHOAuv6T4Gdi9Jazt2pKenv9xqLfO2phguNcJITI05aXNaxvNggHBODjqCFsoiDB8TJIyx7Q5rgQQRkEHtytYrtwDbBXS91VwiptRW1s8hkFJQ3ANhiyc4YHMcQ3wGThbQIg1S+Z77DfxrV/3Sj/NKPme+w38a1f8AdKP80trkQapfM99hf41q/wC6Uf5pS32PjYYOB9s6uOO43Jn5pbWIg+DpfR+n9HaDt+jdP2+OmstvpxSwUpJeAzvDi7JcTkkk9pJz2rXu6cAmwVxvFTXxQajt7JpDIKWjuIEMWTnlYHMcQPAElbRIg1S+Z77DfxrV/wB0o/zSfM99hv41q/7pR/mltaiDVH5nvsL/ABnV/wB0o/zSlnsfGwrXhxqNXOwc8puTMH4IltaiD5Wm9OWfSOkbdpnT1Eyitdup2UtLTtJIZG0YAyepPiT1JySvqoiAiIgIiYQEREBERAREQEREBERAREQERE0BERRoCIinQERQSgErEnCE4C1d3r4oY7NUVOlttpoamuYTHUXnAfFC7sLYR2PcP3x9yO7PaNN/EUWafKrlc5HkOMzrERhsHRrPPPNEdMzzfGeZ7jrvdHRO3VAKjVN6ip5nt5oqOL9UqJvqYx1x5zgedav634w9SXB8lLoazU9np+wVlaBUVBHiG+8YftlrhcrlcrxdJ7lda2oraydxfLUVEhke8+JcepX4yCvP38zu3NlGyPe+/ZDxX5ZgKYrxkeeudfox2U8/t17Idh1Jr7WmrpXSal1RdLln9rnqHeTHoYMNHqC6zk93T0LIpjCr5map1qna97TZtYejzdmiKaY5oiIj3OMjxXGWLmIWBCauO7XLgcwZWJYFylY46rLVXXapcRYAsSAAuRw7VgVkr7lUsCT4lcL2td2gH0hczlxFZQrbtcuB0UX8FH9qFj73o33Po6LN2ViVshW3aplg/Lh1c53pOVxtaxpyGMB8QAFmQsc9Vm45qTzZTlz2KMhS0Oe9rI2uc9xDWtaMlxPYAO8+ZZMJ62YPKMnoB3+CsS4RNvqrRuyHyZucD4bjqKYV5jeMOZThvLCCO4lvM/8Anrxvh+4WLpdLhR6y3RtzqK1xObNS2OduJqojqHTt+gj7+Q+6d3gDod1rddbXcZ6ymttVFO6hm9rVAi6iKQNDjGSOnMA5uR3ZGcK1wWHmmfOV+x4DhRnFF+n6JYnWI9KebqjvfRHYigKVZPFCIiAiKCOqCUREBERAREQERCgIo6qUBERAREQERRlBKIiAiIgIiICKPUpQERMICIiAiKOuUEooGVIGEBERAREQEUd6dcoJREQEREBERARE70BERAREQEREBERAREQEREBERAREQEREBETKAiIgIiZQFiTjtUkrr+tf0UHQ1xi0ZHSuvkkRjpX1Unk44nO6eUJwfegkgY6kBRVOkatlm3525Tb1iNZiNZ2RHXM9DWziZ33mhqarbXR9WY3NHk7vXQuwRntp2Edn05H1P75al8uV7+7hJ3YqZ3z1Nbp8yyOL3vkrpHOc4nJJPk+pJXMzg+3Md768aZZ/9xKf/bXmcRZxV+vy6qJfpbg/nHBnIcFThLGKo1+9Vz1TzzOzujmhrzhYELZFnBvr9w/VdT6bZ6DO7+oudvBlq8/rmsbC36mKY/8AILV9AxHqLarh9kEb8VHdV4NZMdUI6LaJnBbqI/rmubU36mjkP9YL9DOCq7H9c3Coh9TbXn78ink7Ez933w473GDkHNiY/DX8rVPlyFBattWcFE2f1Xcdo+otX9sq/Qzgno/23cirP1FrYPvyLKMsxM/d98Ku7xg5FzX/APGv5Wnjm96wI6rcxnBRYv23cC6u+poYm/fcV+hnBVo8fr2ttQO+phgb/VKzjLMR0e9X3OH+S81yZ/tq8GlDlxuxhbyx8Fu3gP6tqjU7/Q+Bv/tr9cfBltQP1y7apl/+8ib96JZ05Zf59O9wXOH2U801T/a0LfjBXCT51YGzg12eb1d+iSX6q49vwMC/XFwh7JQjmlsl1lA75bpMB/QQtkZXe6ldd4d5bO6Kp9keKu4jPYMrBw5Rl3ufScKxOTYbhl0+Oa5WWww47Tcrw8/Dzy4X5jd+EDRryWu25jkZ/AwR1jx9q15WXJ8x6VcQ4quF1u7+4sV1ezw1V601NVV84hoKWeskJwGU0bpXH1NBXfdO7Dbx6oew2vby8sif2T10YpI8eOZS37y3DrOLrYfTdO6CwR3KtaBhsdqtXkGH1v5Bhed6h46amRrmaU2+jjd9DUXatLv/AMcYH4Sy8xYo9KvXsauU81v/ALjC+T/5T/w+Zo7ge1HWujqNc6sobVEerqS1sNTN6PKOwwH0By9qoNI8OvDfSNuVbPb6S7NbltZcpfbdwk6ftbAC5ufpGtHnWoerOJnefVjJIJdWvtNK/INPZYhSDB7ucZkP2y8mlmqJ6l9VUTSzTyHL5ZXF73nxLj1PrUxiLVv91Tt6ZYVZTj8Z/vr+lPq0+P8Ay2p3L4stXa2r2aQ2jtlVaYq2VtLHXPwa6pc93K1sYGRDkkdcl3natudrdDw7d7VWfSkcnlpqWHmqqgnJnqHkvlkJPU5e53U92FqfwabUSXW/y7qXyk/uKhc6ntDXj9dnxyyTAeDAS0H98XfvVvCCu7CRXVHnbm+Xls/rw9iqMDhI0pp2z0zPXPV+cpRMoux50REQEREBEUZQSiZRAREQEREBFGVKAiIgIiICImUBFGVKAiIgIiICKMplBKIiAiIgIiZQETKICIiAiIgIiZQEREBERAREQETKICIiAiIgIiICIiAiIgIiICIiAiIgIiICIoyglRlQSMZyuv6p1xpLRdB7b1TqChtcZGWtqJMPf9SwZc71ArGqqKY1lts2bl6uLdqmaqp3REazPsh2DKZAWsOruMjTtEX0+jNO1d1kHRtVXu9rQ+kNGXkenlXimo+JzdzUDnsiv0dmgcT+pWqBsRH893M/+lcN3M7NGyJ17HvMr4ss8x0RVXRFqn/vnSe6NZ74hYFVVlLRU5nrKiGniHbJM8MaPWcBdKu28+1dkeWXDXtja9vayGoE7h6o+YquG6329X2oNRervXXGUnPPWVD5j/5iV8/OB4ehcNeb1T6FL3GD4m7MRrisVM9VNMR75mfg39r+KzZ2jcWw3e41xH8Wt8mD638q69WcZG3sTiKPT2o6nwLo4YwfhkK0iJKdFoqzW/PR3L6zxUZHb9Py6u2rwiG4s/GlZG59raDuMn+lro2feaV8mo41pwT7W26ix3eUuZ/5RLVArA5WvlLET973Q76OLXg9R/D69tVfzNopeNa/HPktBWxv1ddI7+qF+SXjU1hj9S0ZY2/VTTO/5hazqCFjOYYj1vgirgHwfo3YaO+r5mxsvGjuG7pDpnTMfpZO7/3F+CbjH3Vk/W7dpmH0UcjvvyLX4rE9Oiicbfn78tM8D8ko9HC0++fjL3Kbi53hk95U2OL6i3A/fcV86o4qt7JQeTUlFAP+ytkH/NpXjR7VgT0Kj6Xe9ee9rq4N5TTuwtH4Yeo1XEnvhUDrr6qjz/BUsDPvRr5NRvvvNUZ8puTf2/6OcR/ggLz9x69ViSk37s76p72qcowFHo4eiP7afB2es3S3NrgRWbhaomB7Q65zAf0OC6/WXq83Ak114uNUT2meqkkz8JK/I7sXGexR5dU75aZs2rf7uiI7IiHE+NjjksYSe8gLAtwMDp6FyPXGVlS471UuJzVLQUJKzAys3BXvSDgr0bZvau6bu7j0+n6ISQW+HE1yrg3pTQ57j+/d1a0eOT2Ar4u3u3WpNzNbU+mdMUnlaiT3c07wRDSxZwZZHdzR4dpPQdVZhtXtdp3afQMGmrDGZH58rWV0jQJayYjBkd4eAb2NAA8SezCYXz0+VVuh5vPs7pwFvzdudbk7urrn8nZ7BYbVpnTVDYLHRR0duoYW09PBGOjGNGAPOe8nvJJX0cKUV7EabHy+ZmqdZ3mEREQIiICIiBhMIiAiIgIiICIiAiIgIiICIiAmERAREQEREBERAwmERARE70BERATCIgIiICIiAiIgIiICIiAiIgIiICIiAiZRAREQEREBERAREQEREEEoOxMKUBERAUEoSsXOaxpc4gAdSScIJJXVdb7i6R29s4uGqbxDRh4PkoB7uac+DIx1d6ewd5C8O3g4qaGwy1GntuTBcriwlkt1eOengPeIx+2uHj70fTLUO8328ajvU13v1yqbhXTnMlRUPL3HzZ7h4AdB3KqxWZ02/s29s+59U4K8WOKzKKcTmEzatTuj79Xf6Mdc7erne9bh8W2rL4+Wg0PSDT1Act9tyYlq5B4g+9j9WT51r7cLncLtcZLhdK6prauU5kqKmR0kjz53OJK/OeqwwqS7iLl2da51fd8n4P5flFvzeCtRT0zvme2Z2yHqowpwUWjVcoTHRSiaiCo71J9CjvUI0SQsD0C5FgUYyhYlZJjojgvOErE9q5HDosCFlCvuOJywK5S1YELKHBccLh1WB7lzELjcFk4bjiK4iuYhYFqyhX3XC4dVgQuYt6r99j05ftUXuOz6ctFbda+Q+5pqSIyP9Jx70ec4HnWynWdkKu/VFNM1VTpEPkcuT1XpW0uyesd3b6ILHT+1LTC/lq7xUNPkIfFrf4ST6QesgL37abguf5WC97tVbSAQ9thoZcg+aeYfgs+27luBabRbLHZqe02egpqChpmCOGmpoxHHG3wa0dArTD4CavtXNkPA5vwqt2tbeE+1V080dnT8O11fbLa7S21WjWWDTNIRzEPqqybBnq5Me/kd95o6NHQBd2RFb00xTGkPn9y5Xdrm5cnWZ3yIiKWCMKURAREQEREBRhSiAiIgIiICIiCMJhSiAiIgIiICjClEDHTCIiAiIgIiIIwmFKIHciIgIiICIiCMdFKIgIiICIiAiIgIiICIiAnaiICIiAiIgIiICjClEBERAREQEREBERAREQfmrKyloKGatraiKnpoWGSWaVwayNoGS5xPYAO9aSb68Rtbraao0royaaj040lk1U3LJbh6e9sX0va7v8FuVqjSdi1np99j1HROrLfI9r304mkia8t6jm5HAkZ64PTIHguhO4bdlj+4iEeirqPzi4sZavXY8m3MRHO9rwPzXJcqvfS8ytV3LkT9mIimaY69tUaz0bNI3791d+M9yjCsOPDVsqf3Fs9VbUfnFHys+yp/caP+OqPziq+SL3THv8H1f64Mo/lXO6n5leJHmUdVYceGXZX/ADP/APX1H5xYnhi2VP7kXf8AH1Hx1HJF7pj3+Cfrfyj+Vc7qfmV5pgHxVhfysGyv+aUn3QqPjqPlX9lf805fuhUfHUckXumPf4J+t/J/5Vzup+ZXoQoVhZ4X9lv81JvuhUfHWJ4Xdlj+5acf7xqPjpyRe6Y9/gmON7Jv5dzup+dXshb3qwf5VzZb/Nio+6NR8dQeFrZb/Nqq+6NR8dRyRe6Y/XsT9buTfy7n4afnV8qCFYN8qzsuf3N1X3Sn+OsTwr7Ln9ztYPRcp/jJyRe6Y/XsRPG5k0/9O5+Gn5lfQATAwVYEeFTZg9lgrx6LlP8AGWB4Utmj/iS4/dKb+1OSL3TH69jmr41cnq+5c/DT8yv1wXGfQrBDwn7Nn/E9zH+85f7VgeEvZs/4puo/3nL/AGqeSb3TH69jmr4zson7tf4Y+ZX2QsD0Vgp4SNmz/iy7/dOVR8qNs1nJtl3Pm+Scqck3umP17HNXxk5VO6mvuj5lfJGVxOGBl3T0qxmk4VtkaZwc/SU1Tj+MXGocD6ucLs1q2N2hssgkoNu9Ph47HTUonI9cnMtlOU3eeqFff4xsBp+ztVz26R+cqxaK3190qW09roamumJwI6SJ0zj6mglem6Y4at5dVOY6LSMtppnY/um8yClAHjyHLz6mqyOhtlutlOKe20NNRxDsjpomxN+BoC/VgduF1W8qoj06tXnMZxgX7mzD2op7Z18Gp2h+CWxUUkdXr/U1Rd5B1NDbWmmgz4OkOXuHo5VsrpbRmltFWcWrSlhoLTSDtjpYgwvPi53a8+dxJX3cZU4GMLvtWLdr0IePx2bYvHT/AKi5Mx0bo7o2A7EUotyuEREBFHTuUoIypREBERAREQEyiICIiAiIgIiIGUREBERAREQEyiIGUREBERAREQFGeilEDqiIgIiICIiCMnKlEQEREBERBBOFKYRAREQEREBMoiAnVEQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERBGAmFKE4QY4KnBTKnKCMFMKUQRhMKUQRhMDwUp0QMJhEQE7lB7UBRGqMopKhEijClEBZDsWKkdiCUREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAKg9nrREEIiIJPan0KIgf2KO9EQFIREAKERA7lP0KIgfRJ3FEQQE70RBisu9EQCp70RBB7UREEd4Q9vqREEp4oiB3hO8oiMQoURGQEPYiIHeVLexEQSneERAHYoCIglERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREH//2Q==";
+
+
+    const BRAND_OPTIONS = ['OPPO', 'VIVO', 'SAMSUNG', 'APPLE'];
+
+    const PHONE_MODELS_BY_BRAND = {
+      OPPO: {
+        y2026: [
+          'Find X9 Pro', 'Find X9', 'Find N6',
+          'Reno 15 Pro', 'Reno 15', 'Reno 15 F',
+          'A6 Pro', 'A6x', 'A6'
+        ],
+        y2025: [
+          'Find X8 Ultra', 'Find X8 Pro', 'Find X8', 'Find N5',
+          'Reno 14 Pro', 'Reno 14', 'Reno 14 F',
+          'Reno 13 Pro', 'Reno 13', 'Reno 13 F',
+          'A5 Pro', 'A5', 'A3x'
+        ]
+      },
+      VIVO: {
+        y2026: [
+          'X300 Pro', 'X300',
+          'V80 5G', 'V80FE', 'V80 Lite', 'V70', 'V70 FE',
+          'Y500', 'Y400', 'Y300i'
+        ],
+        y2025: [
+          'X200 Ultra', 'X200 Pro', 'X200', 'X200 FE',
+          'V60', 'V60 Lite', 'V50', 'V50 Lite',
+          'Y300', 'Y200+', 'Y100'
+        ]
+      },
+      SAMSUNG: {
+        y2026: [
+          'Galaxy S26 Ultra', 'Galaxy S26+', 'Galaxy S26',
+          'Galaxy Z Fold 8', 'Galaxy Z Flip 8',
+          'Galaxy A57', 'Galaxy A37', 'Galaxy A27', 'Galaxy A17', 'Galaxy A07'
+        ],
+        y2025: [
+          'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25', 'Galaxy S25 Edge', 'Galaxy S25 FE',
+          'Galaxy Z Fold 7', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 FE',
+          'Galaxy A56', 'Galaxy A36', 'Galaxy A26', 'Galaxy A16', 'Galaxy A06'
+        ]
+      },
+      APPLE: {
+        y2026: [
+          'iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone 18', 'iPhone Air 2', 'iPhone 17e'
+        ],
+        y2025: [
+          'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17', 'iPhone Air', 'iPhone 16e'
+        ]
+      }
+    };
+
+    function normalizeBrandKey(brandStr) {
+      const s = String(brandStr || '').trim().toUpperCase();
+      if (s.includes('OPPO')) return 'OPPO';
+      if (s.includes('VIVO')) return 'VIVO';
+      if (s.includes('SAMSUNG') || s.includes('GALAXY')) return 'SAMSUNG';
+      if (s.includes('APPLE') || s.includes('IPHONE')) return 'APPLE';
+      return 'OPPO';
+    }
+
+    function openBrandPicker() {
+      const cur = getActiveCard().data.brand;
+      openPicker(
+        'เลือกยี่ห้อ',
+        BRAND_OPTIONS.map(b => ({ value: b, label: b })),
+        normalizeBrandKey(cur),
+        val => {
+          getActiveCard().data.brand = val;
+          document.getElementById('input-brand').value = val;
+          renderCard();
+        }
+      );
+    }
+
+    function openModelPicker() {
+      const cardData = getActiveCard().data;
+      const brandKey = normalizeBrandKey(cardData.brand);
+      const group = PHONE_MODELS_BY_BRAND[brandKey] || { y2026: [], y2025: [] };
+      const options = [
+        ...group.y2026.map(m => ({ value: m, label: `${m} (2026)` })),
+        ...group.y2025.map(m => ({ value: m, label: `${m} (2025)` }))
+      ];
+      openPicker(
+        `เลือกรุ่น ${brandKey} (2026 ก่อน 2025)`,
+        options,
+        cardData.model,
+        val => {
+          cardData.model = val;
+          document.getElementById('input-model').value = val;
+          renderCard();
+        }
+      );
+    }
+
+    // เรียงจากบนลงล่างตามที่ต้องการ
+    const INTEREST_OPTIONS = [3, 2, 1.5, 1];
+    const STORAGE_OPTIONS = [
+      '4/64 GB',
+      '4/128 GB',
+      '6/128 GB',
+      '6/256 GB',
+      '8/128 GB',
+      '8/256 GB',
+      '12/256 GB',
+      '12/512 GB'
+    ];
+    const DOWN_PCT_OPTIONS = [15, 20, 30, 40];
+    const MONTH_OPTIONS = [24, 18, 15, 12, 10, 6];
+
+    const presets = {
+      1: {
+        brand: '',
+        model: '',
+        variants: [
+          {
+            interest: 2,
+            storage: '6/256 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '18 ด.', monthly: '' },
+              { term: '12 ด.', monthly: '' }
+            ]
+          }
+        ]
+      },
+      2: {
+        brand: '',
+        model: '',
+        variants: [
+          {
+            interest: 2,
+            storage: '6/128 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '15 ด.', monthly: '' },
+              { term: '12 ด.', monthly: '' }
+            ]
+          },
+          {
+            interest: 2,
+            storage: '6/256 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '15 ด.', monthly: '' },
+              { term: '12 ด.', monthly: '' }
+            ]
+          }
+        ]
+      },
+      3: {
+        brand: '',
+        model: '',
+        variants: [
+          {
+            interest: 2,
+            storage: '8/128 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '24 ด.', monthly: '' }
+            ]
+          },
+          {
+            interest: 2,
+            storage: '8/256 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '24 ด.', monthly: '' }
+            ]
+          },
+          {
+            interest: 2,
+            storage: '12/512 GB',
+            price: '',
+            down: '',
+            downPct: 15,
+            rows: [
+              { term: '24 ด.', monthly: '' }
+            ]
+          }
+        ]
+      }
+    };
+
+    const MAX_CARDS = 3;
+    // เก็บค่าของรุ่นปรับปรุงแยกจากรุ่นเดิม เพื่อไม่ดึงค่าจัดวางเก่ามาทับค่าเริ่มต้นใหม่
+    const LAYOUT_STORAGE_KEY = 'sinthanee_price_card_layout_v3';
+
+    function createCardFromPreset(mode) {
+      const data = JSON.parse(JSON.stringify(presets[mode]));
+      const card = { mode, data };
+      card.data.variants.forEach((_, idx) => recalcVariantRowsForCard(card.data, idx));
+      applySavedLayout(card);
+      return card;
+    }
+
+    let cards = [createCardFromPreset(1)];
+    let activeCardIdx = 0;
+    let pickerCallback = null;
+
+    function getActiveCard() {
+      return cards[activeCardIdx];
+    }
+
+    function openPicker(title, options, currentVal, onSelect) {
+      document.getElementById('pickerTitle').textContent = title;
+      const list = document.getElementById('pickerList');
+      pickerCallback = onSelect;
+      list.innerHTML = options.map((opt, idx) => {
+        const isActive = String(opt.value) === String(currentVal);
+        return `
+          <button type="button" class="modal-option ${isActive ? 'active' : ''}" onclick="selectPickerOption(${idx})">
+            <span>${escapeHtml(opt.label)}</span>
+            ${isActive ? '<span>✓</span>' : ''}
+          </button>`;
+      }).join('');
+      window._pickerOptions = options;
+      document.getElementById('pickerModal').classList.add('open');
+    }
+
+    function selectPickerOption(idx) {
+      const opt = window._pickerOptions[idx];
+      closePicker();
+      if (pickerCallback && opt) {
+        pickerCallback(opt.value);
+      }
+    }
+
+    function closePicker() {
+      document.getElementById('pickerModal').classList.remove('open');
+    }
+
+    function closePickerOnBackdrop(e) {
+      if (e.target.id === 'pickerModal') closePicker();
+    }
+
+    function openInterestPicker(vIdx) {
+      const v = getActiveCard().data.variants[vIdx];
+      openPicker(
+        'เลือกดอกเบี้ย (ใช้กับทุกรายการ)',
+        INTEREST_OPTIONS.map(r => ({ value: r, label: `${r}%` })),
+        v.interest,
+        val => setInterestAll(val)
+      );
+    }
+
+    function openStoragePicker(vIdx) {
+      const v = getActiveCard().data.variants[vIdx];
+      openPicker(
+        'เลือกความจุ',
+        STORAGE_OPTIONS.map(s => ({ value: s, label: s })),
+        v.storage,
+        val => setStorage(vIdx, val)
+      );
+    }
+
+    function openDownPctPicker(vIdx) {
+      const v = getActiveCard().data.variants[vIdx];
+      openPicker(
+        'เลือกเปอร์เซ็นต์เงินดาวน์ (ใช้กับทุกรายการ)',
+        DOWN_PCT_OPTIONS.map(p => ({ value: p, label: `${p}%` })),
+        v.downPct,
+        val => setDownPctAll(val)
+      );
+    }
+
+    function openTermPicker(vIdx, rIdx) {
+      const curMonths = parseMonths(getActiveCard().data.variants[vIdx].rows[rIdx].term);
+      openPicker(
+        'เลือกจำนวนเดือน',
+        MONTH_OPTIONS.map(m => ({ value: m, label: `${m} ด.` })),
+        curMonths,
+        val => setTerm(vIdx, rIdx, val)
+      );
+    }
+
+    function parseNum(val) {
+      const cleaned = String(val || '').replace(/[^0-9.]/g, '');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function parseMonths(term) {
+      const m = String(term || '').match(/\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    }
+
+    function formatComma(num) {
+      if (!isFinite(num)) return '0';
+      return Math.round(num).toLocaleString('en-US');
+    }
+
+    function formatPrice(val) {
+      const s = String(val || '').trim();
+      if (!s) return '0.-';
+      return s.endsWith('.-') ? s : s + '.-';
+    }
+
+    function calcDownAmount(priceVal, pct) {
+      const price = parseNum(priceVal);
+      if (price <= 0) return 0;
+      return Math.ceil((price * (pct / 100)) / 100) * 100;
+    }
+
+    function calcMonthly(priceVal, downVal, ratePct, months) {
+      const price = parseNum(priceVal);
+      const down = parseNum(downVal);
+      const rate = parseFloat(ratePct) || 0;
+      const m = parseInt(months, 10) || 0;
+      if (price <= 0 || m <= 0) return 0;
+      const principal = Math.max(0, price - down);
+      const raw = (principal * (1 + (rate / 100) * m)) / m;
+      return Math.ceil(raw / 5) * 5;
+    }
+
+    function recalcVariantRowsForCard(cardData, vIdx) {
+      const v = cardData.variants[vIdx];
+      const priceNum = parseNum(v.price);
+      v.rows.forEach(r => {
+        const months = parseMonths(r.term);
+        if (priceNum <= 0) {
+          r.monthly = '';
+        } else if (months > 0) {
+          r.monthly = formatComma(calcMonthly(v.price, v.down, v.interest, months));
+        }
+      });
+    }
+
+    function recalcVariantRows(vIdx) {
+      recalcVariantRowsForCard(getActiveCard().data, vIdx);
+    }
+
+    /* ===== จัดการป้ายราคา (1–3 ป้าย) ===== */
+    function addPriceTag() {
+      if (cards.length >= MAX_CARDS) return;
+      cards.push(createCardFromPreset(2));
+      activeCardIdx = cards.length - 1;
+      syncUI();
+    }
+
+    function switchCard(idx) {
+      if (idx < 0 || idx >= cards.length) return;
+      activeCardIdx = idx;
+      syncUI();
+    }
+
+    function removeCard(idx, e) {
+      if (e) e.stopPropagation();
+      if (cards.length <= 1) return;
+      cards.splice(idx, 1);
+      if (activeCardIdx >= cards.length) {
+        activeCardIdx = cards.length - 1;
+      }
+      syncUI();
+    }
+
+    function renderCardTabs() {
+      const addBtn = document.getElementById('btn-add-tag');
+      addBtn.disabled = cards.length >= MAX_CARDS;
+      addBtn.textContent = cards.length >= MAX_CARDS
+        ? `เพิ่มป้ายราคาครบแล้ว (${cards.length}/${MAX_CARDS})`
+        : `+ เพิ่มป้ายราคา (${cards.length}/${MAX_CARDS})`;
+
+      const tabsWrap = document.getElementById('card-tabs');
+      tabsWrap.innerHTML = cards.map((c, idx) => `
+        <div class="card-tab-item ${idx === activeCardIdx ? 'active' : ''}">
+          <button type="button" class="card-tab-btn" onclick="switchCard(${idx})">ป้ายที่ ${idx + 1}</button>
+          ${cards.length > 1 ? `<button type="button" class="card-tab-del" title="ลบป้ายนี้" onclick="removeCard(${idx}, event)">×</button>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('preview-hint').textContent =
+        `กำลังแก้ไขป้ายที่ ${activeCardIdx + 1} (มีทั้งหมด ${cards.length} ป้าย) • พิมพ์รวม A4 แนวนอน`;
+    }
+
+    function syncUI() {
+      closeFontPopover();
+      const card = getActiveCard();
+      [1, 2, 3].forEach(m => {
+        document.getElementById('btn-mode-' + m).classList.toggle('active', m === card.mode);
+      });
+      document.getElementById('input-brand').value = card.data.brand;
+      document.getElementById('input-model').value = card.data.model;
+      renderCardTabs();
+      renderEditor();
+      syncTableHeightInputs();
+      renderCard();
+    }
+
+    function setMode(mode) {
+      const currentCard = cards[activeCardIdx];
+      if (!currentCard) {
+        cards[activeCardIdx] = createCardFromPreset(mode);
+        syncUI();
+        return;
+      }
+
+      if (!currentCard.modeData) {
+        currentCard.modeData = {};
+      }
+      // บันทึกข้อมูลของโหมดปัจจุบันแยกเก็บไว้
+      currentCard.modeData[currentCard.mode] = JSON.parse(JSON.stringify(currentCard.data));
+
+      if (currentCard.modeData[mode]) {
+        // ถ้าเคยกรอกข้อมูลในโหมดนี้ไว้แล้ว ให้ดึงข้อมูลของโหมดนี้กลับมาใช้
+        currentCard.mode = mode;
+        currentCard.data = JSON.parse(JSON.stringify(currentCard.modeData[mode]));
+      } else {
+        // ถ้ายังไม่เคยกรอกในโหมดนี้ ให้สร้างค่าเริ่มต้นแยกใหม่ ไม่ลิงค์กับโหมดอื่น
+        const newCard = createCardFromPreset(mode);
+        currentCard.mode = mode;
+        currentCard.data = newCard.data;
+        currentCard.modeData[mode] = JSON.parse(JSON.stringify(currentCard.data));
+      }
+
+      syncUI();
+    }
+
+    function resetCurrentMode() {
+      const currentCard = getActiveCard();
+      const mode = currentCard.mode;
+      const newCard = createCardFromPreset(mode);
+      currentCard.data = newCard.data;
+      if (currentCard.modeData) {
+        currentCard.modeData[mode] = JSON.parse(JSON.stringify(currentCard.data));
+      }
+      syncUI();
+    }
+
+    function updateBrand(val) {
+      getActiveCard().data.brand = val;
+      renderCard();
+    }
+
+    function updateModel(val) {
+      getActiveCard().data.model = val;
+      renderCard();
+    }
+
+    // เปลี่ยนดอกเบี้ยที่รายการที่ 1 แล้วปรับทุกรายการให้ตรงกัน
+    function setInterestAll(rate) {
+      const cardData = getActiveCard().data;
+      const r = parseFloat(rate);
+      cardData.variants.forEach((v, idx) => {
+        v.interest = r;
+        recalcVariantRowsForCard(cardData, idx);
+      });
+      renderEditor();
+      renderCard();
+    }
+
+    function setStorage(vIdx, storageVal) {
+      getActiveCard().data.variants[vIdx].storage = storageVal;
+      renderEditor();
+      renderCard();
+    }
+
+    // เปลี่ยน % เงินดาวน์ที่รายการที่ 1 แล้วปรับทุกรายการให้ตรงกัน
+    function setDownPctAll(pct) {
+      const cardData = getActiveCard().data;
+      const p = parseFloat(pct);
+      cardData.variants.forEach((v, idx) => {
+        v.downPct = p;
+        v.down = formatComma(calcDownAmount(v.price, p));
+        recalcVariantRowsForCard(cardData, idx);
+      });
+      renderEditor();
+      renderCard();
+    }
+
+    function formatInputWithCommas(val) {
+      const s = String(val || '');
+      const hasSuffix = s.trim().endsWith('.-');
+      const cleaned = s.replace(/[^0-9.]/g, '');
+      if (!cleaned) return '';
+      const parts = cleaned.split('.');
+      const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const formatted = parts.length > 1 ? intPart + '.' + parts.slice(1).join('') : intPart;
+      return hasSuffix ? formatted + '.-' : formatted;
+    }
+
+    function updateVariantField(vIdx, field, val, inputEl) {
+      const cardData = getActiveCard().data;
+      const v = cardData.variants[vIdx];
+      if (field === 'price' || field === 'down') {
+        const formatted = formatInputWithCommas(val);
+        val = formatted;
+        if (inputEl && inputEl.value !== formatted) {
+          inputEl.value = formatted;
+        }
+      }
+      v[field] = val;
+      if (field === 'price') {
+        if (parseNum(v.price) <= 0) {
+          if (v.downPct) {
+            v.down = '';
+            const downInput = document.getElementById(`down-input-${vIdx}`);
+            if (downInput) downInput.value = '';
+          }
+        } else if (v.downPct) {
+          v.down = formatComma(calcDownAmount(v.price, v.downPct));
+          const downInput = document.getElementById(`down-input-${vIdx}`);
+          if (downInput) downInput.value = v.down;
+        }
+        recalcVariantRows(vIdx);
+        syncMonthlyInputs(vIdx);
+      } else if (field === 'down') {
+        if (vIdx === 0) {
+          v.downPct = null;
+          const pctBtn = document.getElementById(`down-pct-btn-0`);
+          if (pctBtn) pctBtn.innerHTML = `<span>กำหนดเอง</span><span class="arrow">▼</span>`;
+        }
+        recalcVariantRows(vIdx);
+        syncMonthlyInputs(vIdx);
+      }
+      renderCard();
+    }
+
+    function syncMonthlyInputs(vIdx) {
+      const v = getActiveCard().data.variants[vIdx];
+      v.rows.forEach((r, rIdx) => {
+        const el = document.getElementById(`monthly-input-${vIdx}-${rIdx}`);
+        if (el) el.value = r.monthly;
+      });
+    }
+
+    function setTerm(vIdx, rIdx, months) {
+      const cardData = getActiveCard().data;
+      const m = parseInt(months, 10);
+      const termStr = `${m} ด.`;
+      if (vIdx === 0) {
+        cardData.variants.forEach(v => {
+          if (v.rows[rIdx]) {
+            v.rows[rIdx].term = termStr;
+            v.rows[rIdx].monthly = formatComma(calcMonthly(v.price, v.down, v.interest, m));
+          }
+        });
+      } else {
+        const v = cardData.variants[vIdx];
+        v.rows[rIdx].term = termStr;
+        v.rows[rIdx].monthly = formatComma(calcMonthly(v.price, v.down, v.interest, m));
+      }
+      renderEditor();
+      renderCard();
+    }
+
+    function updateRowField(vIdx, rIdx, field, val, inputEl) {
+      if (field === 'monthly') {
+        const formatted = formatInputWithCommas(val);
+        val = formatted;
+        if (inputEl && inputEl.value !== formatted) {
+          inputEl.value = formatted;
+        }
+      }
+      getActiveCard().data.variants[vIdx].rows[rIdx][field] = val;
+      renderCard();
+    }
+
+    function addRow(vIdx) {
+      const cardData = getActiveCard().data;
+      const defaultTerm = '12 ด.';
+      const defaultMonths = 12;
+      if (vIdx === 0) {
+        cardData.variants.forEach(v => {
+          v.rows.push({
+            term: defaultTerm,
+            monthly: formatComma(calcMonthly(v.price, v.down, v.interest, defaultMonths))
+          });
+        });
+      } else {
+        const v = cardData.variants[vIdx];
+        v.rows.push({
+          term: defaultTerm,
+          monthly: formatComma(calcMonthly(v.price, v.down, v.interest, defaultMonths))
+        });
+      }
+      renderEditor();
+      renderCard();
+    }
+
+    function removeRow(vIdx, rIdx) {
+      const cardData = getActiveCard().data;
+      if (cardData.variants[vIdx].rows.length <= 1) return;
+      if (vIdx === 0) {
+        cardData.variants.forEach(v => {
+          if (v.rows.length > 1 && rIdx < v.rows.length) {
+            v.rows.splice(rIdx, 1);
+          }
+        });
+      } else {
+        cardData.variants[vIdx].rows.splice(rIdx, 1);
+      }
+      renderEditor();
+      renderCard();
+    }
+
+    function renderLogo() {
+      const wrap = document.getElementById('card-logo');
+      wrap.innerHTML = `<img src="${defaultLogoDataUrl}" alt="SINTHANEE" />`;
+    }
+
+    function renderEditor() {
+      const cardData = getActiveCard().data;
+      const container = document.getElementById('variants-editor');
+      container.innerHTML = cardData.variants.map((v, vIdx) => `
+        <div class="variant-editor">
+          <div class="variant-editor-head">
+            <div class="variant-editor-title">รายการที่ ${vIdx + 1} (${escapeHtml(v.storage || 'ระบุความจุ')})</div>
+            ${vIdx === 0 ? `
+              <div class="interest-wrap">
+                <span>ดอกเบี้ย</span>
+                <button type="button" class="picker-btn mini" onclick="openInterestPicker(0)">
+                  <span>${v.interest}%</span><span class="arrow">▼</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="field-group">
+            <label>ความจุ</label>
+            <button type="button" class="picker-btn" onclick="openStoragePicker(${vIdx})">
+              <span>${escapeHtml(v.storage)}</span><span class="arrow">▼</span>
+            </button>
+          </div>
+
+          <div class="field-row field-group">
+            <div>
+              <label>ราคาเครื่อง</label>
+              <input type="text" value="${escapeAttr(v.price)}" oninput="updateVariantField(${vIdx}, 'price', this.value, this)" />
+            </div>
+            <div>
+              <div class="label-row-select">
+                <label>เงินดาวน์</label>
+                ${vIdx === 0 ? `
+                  <button type="button" class="picker-btn mini" id="down-pct-btn-0" onclick="openDownPctPicker(0)">
+                    <span>${v.downPct ? v.downPct + '%' : 'กำหนดเอง'}</span><span class="arrow">▼</span>
+                  </button>
+                ` : ''}
+              </div>
+              <input type="text" id="down-input-${vIdx}" value="${escapeAttr(v.down)}" oninput="updateVariantField(${vIdx}, 'down', this.value, this)" />
+            </div>
+          </div>
+
+          <table class="inst-table-edit">
+            <thead>
+              <tr>
+                <th>จำนวนเดือน</th>
+                <th style="width:120px">ผ่อน/เดือน</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${v.rows.map((r, rIdx) => `
+                <tr>
+                  <td>
+                    <button type="button" class="picker-btn" onclick="openTermPicker(${vIdx}, ${rIdx})">
+                      <span>${escapeHtml(r.term)}</span><span class="arrow">▼</span>
+                    </button>
+                  </td>
+                  <td>
+                    <input type="text" id="monthly-input-${vIdx}-${rIdx}" value="${escapeAttr(r.monthly)}" oninput="updateRowField(${vIdx}, ${rIdx}, 'monthly', this.value, this)" />
+                  </td>
+                  <td>
+                    <button type="button" class="btn-small btn-del" onclick="removeRow(${vIdx}, ${rIdx})" ${v.rows.length <= 1 ? 'disabled style="opacity:0.4"' : ''}>×</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+          <button type="button" class="btn-small btn-add" onclick="addRow(${vIdx})">+ เพิ่มแถวผ่อน</button>
+        </div>`).join('');
+    }
+
+    const ALIGN_POSITIONS = {
+      left:      [0, 4, 'left'],
+      'mid-left':  [1, 3, 'left'],
+      center:    [2, 2, 'center'],
+      'mid-right': [3, 1, 'right'],
+      right:     [4, 0, 'right']
+    };
+
+    function getDefaultTextAlign(mode, key) {
+      if (key.endsWith('_priceLabel')) return 'left';
+      if (mode !== 1 && key.endsWith('_priceVal')) return 'right';
+      return 'center';
+    }
+
+    function getAlignmentStyle(align) {
+      if (!Object.prototype.hasOwnProperty.call(ALIGN_POSITIONS, align)) return '';
+      const [before, after, textAlign] = ALIGN_POSITIONS[align];
+      return `--align-before: ${before}; --align-after: ${after}; text-align: ${textAlign} !important;`;
+    }
+
+    function alignedText(value) {
+      return `<span class="text-align-line"><span class="text-align-before" aria-hidden="true"></span><span class="text-align-content">${escapeHtml(value)}</span><span class="text-align-after" aria-hidden="true"></span></span>`;
+    }
+
+    function getLayoutStyle(cardData, key, isTable = false) {
+      const off = (cardData.offsets && cardData.offsets[key]) || { x: 0, y: 0 };
+      const fs = cardData.fontSizes && cardData.fontSizes[key];
+      let s = `--tx: ${off.x || 0}px; --ty: ${off.y || 0}px;`;
+      if (fs) s += ` font-size: ${fs}pt !important;`;
+      const ta = cardData.textAligns && cardData.textAligns[key];
+      if (ta) s += getAlignmentStyle(ta);
+      if (isTable && cardData.tableSizes && cardData.tableSizes[key]) {
+        const ts = cardData.tableSizes[key];
+        if (ts.w) s += ` width: ${ts.w}px;`;
+        if (ts.h) s += ` height: ${ts.h}px;`;
+      }
+      return s;
+    }
+
+    function buildCardInnerHtml(cardData, mode) {
+      return cardData.variants.map((v, vIdx) => {
+        // ในโหมด 2 และ 3 ความจุ ให้ปรับแค่รายการบนสุด (v0) แล้วรายการล่างขยับ/ปรับขนาดตามต้นแบบ
+        const refIdx = (mode === 2 || mode === 3) ? 0 : vIdx;
+        const kModel = `v${refIdx}_model`;
+        const kStorage = `v${refIdx}_storage`;
+        const kPriceLabel = `v${refIdx}_priceLabel`;
+        const kPriceVal = `v${refIdx}_priceVal`;
+        const kDownBox = `v${refIdx}_downBox`;
+        const kDownLabel = `v${refIdx}_downLabel`;
+        const kDownVal = `v${refIdx}_downVal`;
+        const kTable = `v${refIdx}_table`;
+        const kTh = `v${refIdx}_th`;
+        const kTd = `v${refIdx}_td`;
+        const dragCls = (vIdx === 0 || mode === 1) ? 'draggable-item' : '';
+        const tableWrapStyle = getLayoutStyle(cardData, kTable, true);
+        const thH = (cardData.tableHeights && cardData.tableHeights.thHeight != null && cardData.tableHeights.thHeight !== '') ? parseFloat(cardData.tableHeights.thHeight) : null;
+        const tdH = (cardData.tableHeights && cardData.tableHeights.tdHeight != null && cardData.tableHeights.tdHeight !== '') ? parseFloat(cardData.tableHeights.tdHeight) : null;
+        const thFont = (cardData.fontSizes && cardData.fontSizes[kTh]) ? `font-size: ${cardData.fontSizes[kTh]}pt !important;` : '';
+        const tdFont = (cardData.fontSizes && cardData.fontSizes[kTd]) ? `font-size: ${cardData.fontSizes[kTd]}pt !important;` : '';
+        const thAlignRaw = (cardData.textAligns && cardData.textAligns[kTh]) || 'center';
+        const tdAlignRaw = (cardData.textAligns && cardData.textAligns[kTd]) || 'center';
+        const thHStyle = (thH != null && isFinite(thH) && thH >= 1) ? `height: ${thH}px; max-height: ${thH}px; line-height: ${thH}px; padding-top: 0; padding-bottom: 0;` : '';
+        const tdHStyle = (tdH != null && isFinite(tdH) && tdH >= 1) ? `height: ${tdH}px; max-height: ${tdH}px; line-height: ${tdH}px; padding-top: 0; padding-bottom: 0;` : '';
+        const thStyle = `${thFont} ${thHStyle} ${getAlignmentStyle(thAlignRaw)} vertical-align:middle;`;
+        const tdStyle = `${tdFont} ${tdHStyle} ${getAlignmentStyle(tdAlignRaw)} vertical-align:middle;`;
+
+        const topHtml = mode === 1
+          ? `
+          <div class="variant-top-1">
+            <div class="info-left-1">
+              <div class="model-name draggable-item y-only" data-drag-key="${kModel}" data-font-label="ชื่อรุ่น" style="${getLayoutStyle(cardData, kModel)}">${alignedText(cardData.model)}</div>
+              <div class="storage-text draggable-item y-only" data-drag-key="${kStorage}" data-font-label="ความจุ" style="${getLayoutStyle(cardData, kStorage)}">${alignedText(v.storage)}</div>
+              <div class="price-label draggable-item y-only" data-drag-key="${kPriceLabel}" data-font-label="คำว่าราคาเครื่อง" style="${getLayoutStyle(cardData, kPriceLabel)}">${alignedText("ราคาเครื่อง")}</div>
+            </div>
+            <div class="down-box draggable-item" data-drag-key="${kDownBox}" style="${getLayoutStyle(cardData, kDownBox)}">
+              <div class="down-label draggable-item" data-drag-key="${kDownLabel}" data-font-label="คำว่าดาวน์" style="${getLayoutStyle(cardData, kDownLabel)}">${alignedText("ดาวน์")}</div>
+              <div class="down-value draggable-item" data-drag-key="${kDownVal}" data-font-label="ตัวเลขเงินดาวน์" style="${getLayoutStyle(cardData, kDownVal)}">${alignedText(v.down)}</div>
+            </div>
+          </div>
+          <div class="price-value-full draggable-item y-only" data-drag-key="${kPriceVal}" data-font-label="ราคาเครื่อง" style="${getLayoutStyle(cardData, kPriceVal)}">${alignedText(formatPrice(v.price))}</div>`
+          : `
+          <div class="variant-top">
+            <div class="info-left">
+              <div class="model-name draggable-item y-only" data-drag-key="${kModel}" data-font-label="ชื่อรุ่น" style="${getLayoutStyle(cardData, kModel)}">${alignedText(cardData.model)}</div>
+              <div class="storage-text draggable-item y-only" data-drag-key="${kStorage}" data-font-label="ความจุ" style="${getLayoutStyle(cardData, kStorage)}">${alignedText(v.storage)}</div>
+              <div class="price-label draggable-item y-only" data-drag-key="${kPriceLabel}" data-font-label="คำว่าราคาเครื่อง" style="${getLayoutStyle(cardData, kPriceLabel)}">${alignedText("ราคาเครื่อง")}</div>
+              <div class="price-value draggable-item y-only" data-drag-key="${kPriceVal}" data-font-label="ราคาเครื่อง" style="${getLayoutStyle(cardData, kPriceVal)}">${alignedText(formatPrice(v.price))}</div>
+            </div>
+            <div class="down-box draggable-item" data-drag-key="${kDownBox}" style="${getLayoutStyle(cardData, kDownBox)}">
+              <div class="down-label draggable-item" data-drag-key="${kDownLabel}" data-font-label="คำว่าดาวน์" style="${getLayoutStyle(cardData, kDownLabel)}">${alignedText("ดาวน์")}</div>
+              <div class="down-value draggable-item" data-drag-key="${kDownVal}" data-font-label="ตัวเลขเงินดาวน์" style="${getLayoutStyle(cardData, kDownVal)}">${alignedText(v.down)}</div>
+            </div>
+          </div>`;
+
+        return `
+        <div class="variant-block">
+          ${topHtml}
+          <div class="table-resize-wrap ${dragCls}" data-drag-key="${kTable}" style="${tableWrapStyle}">
+            ${(vIdx === 0 || mode === 1) ? `
+            <div class="table-drag-pin" title="ลากขึ้น-ลงเพื่อย้ายตาราง">⇅</div>
+            <div class="resize-handle nw" data-resize-corner="nw" data-table-key="${kTable}"></div>
+            <div class="resize-handle ne" data-resize-corner="ne" data-table-key="${kTable}"></div>
+            <div class="resize-handle sw" data-resize-corner="sw" data-table-key="${kTable}"></div>
+            <div class="resize-handle se" data-resize-corner="se" data-table-key="${kTable}"></div>
+            ` : ''}
+            <table class="inst-table">
+            <thead>
+              <tr>
+                <th class="font-only-item" data-drag-key="${kTh}" data-font-label="หัวตาราง (จำนวนเดือน/ผ่อน)" data-font-only="1" style="${thStyle}">${alignedText("จำนวนเดือน")}</th>
+                <th class="font-only-item" data-drag-key="${kTh}" data-font-label="หัวตาราง (จำนวนเดือน/ผ่อน)" data-font-only="1" style="${thStyle}">${alignedText("ผ่อน/เดือน")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${v.rows.map(r => `
+                <tr>
+                  <td class="font-only-item" data-drag-key="${kTd}" data-font-label="ตัวเลขจำนวนเดือน/ค่างวด" data-font-only="1" style="${tdStyle}">${alignedText(r.term)}</td>
+                  <td class="font-only-item" data-drag-key="${kTd}" data-font-label="ตัวเลขจำนวนเดือน/ค่างวด" data-font-only="1" style="${tdStyle}">${alignedText(r.monthly)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    let isDragMode = false;
+    let selectedFontKey = null;
+
+    function loadSavedLayout() {
+      try {
+        const raw = localStorage.getItem(LAYOUT_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLayoutForMode(cardObj) {
+      try {
+        const all = loadSavedLayout();
+        all[`mode_${cardObj.mode}`] = {
+          offsets: cardObj.data.offsets || {},
+          fontSizes: cardObj.data.fontSizes || {},
+          tableSizes: cardObj.data.tableSizes || {},
+          tableHeights: cardObj.data.tableHeights || {},
+          textAligns: cardObj.data.textAligns || {}
+        };
+        localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    function applySavedLayout(cardObj) {
+      const all = loadSavedLayout();
+      const saved = all[`mode_${cardObj.mode}`] || {};
+      cardObj.data.offsets = saved.offsets ? { ...saved.offsets } : {};
+      cardObj.data.fontSizes = saved.fontSizes ? { ...saved.fontSizes } : {};
+      cardObj.data.tableSizes = saved.tableSizes ? { ...saved.tableSizes } : {};
+      cardObj.data.tableHeights = saved.tableHeights ? { ...saved.tableHeights } : {};
+      cardObj.data.textAligns = saved.textAligns ? { ...saved.textAligns } : {};
+    }
+
+    function toggleDragMode() {
+      isDragMode = !isDragMode;
+      const btn = document.getElementById('btn-drag-toggle');
+      const status = document.getElementById('drag-status');
+      btn.classList.toggle('active', isDragMode);
+      btn.textContent = isDragMode ? 'ปิดโหมดลากจัดตำแหน่ง (กำลังเปิด)' : 'เปิดโหมดลากจัดตำแหน่ง / ปรับขนาด';
+      status.textContent = isDragMode
+        ? 'เปิดอยู่ • คลิกลากข้อความภายในกรอบได้ • ตารางเลื่อนได้เฉพาะขึ้น-ลง • คลิกตัวหนังสือเพื่อปรับขนาด'
+        : 'ปิดอยู่ • กดเปิดแล้วคลิกลากยี่ห้อ ชื่อรุ่น ความจุ ราคา กล่องดาวน์ หรือยืดมุมตารางได้';
+      if (!isDragMode) closeFontPopover();
+      renderCard();
+    }
+
+    function resetOffsets() {
+      const cardObj = getActiveCard();
+      cardObj.data.offsets = {};
+      cardObj.data.fontSizes = {};
+      cardObj.data.tableSizes = {};
+      cardObj.data.tableHeights = {};
+      cardObj.data.textAligns = {};
+      saveLayoutForMode(cardObj);
+      closeFontPopover();
+      renderCard();
+      const status = document.getElementById('drag-status');
+      syncTableHeightInputs();
+      if (status) status.textContent = `รีเซ็ตตำแหน่ง ขนาดตัวอักษร และตารางของป้ายแบบ ${cardObj.mode} ความจุแล้ว`;
+    }
+
+    function getDefaultTableHeights(mode) {
+      if (mode === 1) return { thHeight: 28, tdHeight: 34 };
+      if (mode === 2) return { thHeight: 16, tdHeight: 20 };
+      return { thHeight: 13, tdHeight: 16 };
+    }
+
+    function syncTableHeightInputs() {
+      const cardObj = getActiveCard();
+      const defs = getDefaultTableHeights(cardObj.mode);
+      const thEl = document.getElementById('input-th-height');
+      const tdEl = document.getElementById('input-td-height');
+      if (thEl) thEl.value = (cardObj.data.tableHeights && cardObj.data.tableHeights.thHeight != null) ? cardObj.data.tableHeights.thHeight : defs.thHeight;
+      if (tdEl) tdEl.value = (cardObj.data.tableHeights && cardObj.data.tableHeights.tdHeight != null) ? cardObj.data.tableHeights.tdHeight : defs.tdHeight;
+    }
+
+    function updateTableRowHeight(field, val) {
+      const cardObj = getActiveCard();
+      if (!cardObj.data.tableHeights) cardObj.data.tableHeights = {};
+      if (val === '' || val === null) {
+        delete cardObj.data.tableHeights[field];
+      } else {
+        const n = parseFloat(val);
+        if (isFinite(n) && n >= 1) {
+          cardObj.data.tableHeights[field] = n;
+        }
+      }
+      saveLayoutForMode(cardObj);
+      renderCard();
+    }
+
+    function resetTableHeights() {
+      const cardObj = getActiveCard();
+      cardObj.data.tableHeights = {};
+      saveLayoutForMode(cardObj);
+      syncTableHeightInputs();
+      renderCard();
+      const status = document.getElementById('drag-status');
+      if (status) status.textContent = `รีเซ็ตความสูงตารางของป้ายแบบ ${cardObj.mode} ความจุแล้ว`;
+    }
+
+    function getPreviewScale(cardEl) {
+      const style = window.getComputedStyle(cardEl);
+      const t = style.transform;
+      if (t && t !== 'none') {
+        const m = t.match(/matrix\(([^,]+)/);
+        if (m) {
+          const s = parseFloat(m[1]);
+          if (isFinite(s) && s > 0) return s;
+        }
+      }
+      return 1;
+    }
+
+    function openFontPopoverFor(el) {
+      const key = el.dataset.dragKey;
+      if (!key || !el.dataset.fontLabel) return;
+      selectedFontKey = key;
+      const cardObj = getActiveCard();
+      const computedPx = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+      const currentPt = (cardObj.data.fontSizes && cardObj.data.fontSizes[key])
+        ? cardObj.data.fontSizes[key]
+        : Math.round((computedPx * 0.75) * 2) / 2;
+
+      const pop = document.getElementById('fontSizePopover');
+      document.getElementById('fsp-label').textContent = `ขนาด: ${el.dataset.fontLabel}`;
+      document.getElementById('fsp-input').value = currentPt;
+      const rect = el.getBoundingClientRect();
+      pop.classList.add('open');
+      const top = Math.max(10, Math.min(window.innerHeight - pop.offsetHeight - 10, rect.bottom + 8));
+      const left = Math.max(10, Math.min(window.innerWidth - pop.offsetWidth - 10, rect.left));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+
+      const curAlign = (cardObj.data.textAligns && cardObj.data.textAligns[key])
+        || getDefaultTextAlign(cardObj.mode, key);
+      ['left', 'mid-left', 'center', 'mid-right', 'right'].forEach(a => {
+        const b = document.getElementById('fsp-align-' + a);
+        if (b) b.classList.toggle('active', curAlign === a);
+      });
+
+      markSelectedText(key);
+    }
+
+    function markSelectedText(key) {
+      document.querySelectorAll('#priceCard [data-font-label]').forEach(node => {
+        node.classList.toggle('is-selected', Boolean(key) && node.dataset.dragKey === key);
+      });
+    }
+
+    function setSelectedTextAlign(align) {
+      if (!selectedFontKey || !Object.prototype.hasOwnProperty.call(ALIGN_POSITIONS, align)) return;
+      const cardObj = getActiveCard();
+      if (!cardObj.data.textAligns) cardObj.data.textAligns = {};
+      cardObj.data.textAligns[selectedFontKey] = align;
+      ['left', 'mid-left', 'center', 'mid-right', 'right'].forEach(a => {
+        const b = document.getElementById('fsp-align-' + a);
+        if (b) b.classList.toggle('active', a === align);
+      });
+      saveLayoutForMode(cardObj);
+      renderCard();
+      markSelectedText(selectedFontKey);
+    }
+
+    function closeFontPopover() {
+      const pop = document.getElementById('fontSizePopover');
+      if (pop) pop.classList.remove('open');
+      selectedFontKey = null;
+      markSelectedText(null);
+    }
+
+    function setSelectedFontSize(val) {
+      if (!selectedFontKey) return;
+      const pt = parseFloat(val);
+      if (!isFinite(pt) || pt < 6 || pt > 80) return;
+      const cardObj = getActiveCard();
+      if (!cardObj.data.fontSizes) cardObj.data.fontSizes = {};
+      cardObj.data.fontSizes[selectedFontKey] = Math.round(pt * 2) / 2;
+      document.getElementById('fsp-input').value = cardObj.data.fontSizes[selectedFontKey];
+      saveLayoutForMode(cardObj);
+      renderCard();
+      markSelectedText(selectedFontKey);
+    }
+
+    function stepSelectedFontSize(delta) {
+      const input = document.getElementById('fsp-input');
+      const cur = parseFloat(input.value) || 16;
+      setSelectedFontSize(cur + delta);
+    }
+
+    function resetSelectedFontSize() {
+      if (!selectedFontKey) return;
+      const cardObj = getActiveCard();
+      if (cardObj.data.fontSizes) delete cardObj.data.fontSizes[selectedFontKey];
+      saveLayoutForMode(cardObj);
+      renderCard();
+      closeFontPopover();
+    }
+
+    function initDragHandlers() {
+      const card = document.getElementById('priceCard');
+      let draggingEl = null;
+      let dragKey = null;
+      let resizingWrap = null;
+      let resizeKey = null;
+      let resizeCorner = null;
+      let startX = 0;
+      let startY = 0;
+      let baseTx = 0;
+      let baseTy = 0;
+      let baseW = 0;
+      let baseH = 0;
+      let scale = 1;
+      let moved = false;
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#fontSizePopover') && !e.target.closest('#priceCard')) {
+          closeFontPopover();
+        }
+      });
+
+      card.addEventListener('pointerdown', (e) => {
+        if (!isDragMode) return;
+        const handle = e.target.closest('.resize-handle');
+        if (handle && card.contains(handle)) {
+          e.preventDefault();
+          e.stopPropagation();
+          resizingWrap = handle.closest('.table-resize-wrap');
+          resizeKey = handle.dataset.tableKey;
+          resizeCorner = handle.dataset.resizeCorner;
+          const cardObj = getActiveCard();
+          const curOff = (cardObj.data.offsets && cardObj.data.offsets[resizeKey]) || { x: 0, y: 0 };
+          baseTx = curOff.x || 0;
+          baseTy = curOff.y || 0;
+          scale = getPreviewScale(card);
+          const rect = resizingWrap.getBoundingClientRect();
+          baseW = rect.width / scale;
+          baseH = rect.height / scale;
+          startX = e.clientX;
+          startY = e.clientY;
+          handle.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        const pin = e.target.closest('.table-drag-pin');
+        if (pin && card.contains(pin)) {
+          e.preventDefault();
+          e.stopPropagation();
+          const wrap = pin.closest('.table-resize-wrap');
+          if (wrap) {
+            draggingEl = wrap;
+            dragKey = wrap.dataset.dragKey;
+            const cardObj = getActiveCard();
+            if (!cardObj.data.offsets) cardObj.data.offsets = {};
+            const cur = cardObj.data.offsets[dragKey] || { x: 0, y: 0 };
+            baseTx = cur.x || 0;
+            baseTy = cur.y || 0;
+            startX = e.clientX;
+            startY = e.clientY;
+            scale = getPreviewScale(card);
+            moved = false;
+            draggingEl.classList.add('is-dragging');
+            pin.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        const fontOnly = e.target.closest('.font-only-item');
+        if (fontOnly && card.contains(fontOnly)) {
+          e.preventDefault();
+          e.stopPropagation();
+          openFontPopoverFor(fontOnly);
+          return;
+        }
+
+        const target = e.target.closest('.draggable-item');
+        if (!target || !card.contains(target)) return;
+        e.preventDefault();
+        draggingEl = target;
+        dragKey = target.dataset.dragKey;
+        const cardObj = getActiveCard();
+        if (!cardObj.data.offsets) cardObj.data.offsets = {};
+        const cur = cardObj.data.offsets[dragKey] || { x: 0, y: 0 };
+        baseTx = cur.x || 0;
+        baseTy = cur.y || 0;
+        startX = e.clientX;
+        startY = e.clientY;
+        scale = getPreviewScale(card);
+        moved = false;
+        draggingEl.classList.add('is-dragging');
+        draggingEl.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (resizingWrap && resizeKey && resizeCorner) {
+          e.preventDefault();
+          const dx = (e.clientX - startX) / scale;
+          const dy = (e.clientY - startY) / scale;
+          let newW = baseW;
+          let newH = baseH;
+          let newTx = baseTx;
+          let newTy = baseTy;
+
+          if (resizeCorner.includes('e')) newW = Math.max(80, baseW + dx);
+          if (resizeCorner.includes('w')) {
+            newW = Math.max(80, baseW - dx);
+            newTx = baseTx + (baseW - newW);
+          }
+          if (resizeCorner.includes('s')) newH = Math.max(36, baseH + dy);
+          if (resizeCorner.includes('n')) {
+            newH = Math.max(36, baseH - dy);
+            newTy = baseTy + (baseH - newH);
+          }
+
+          newW = Math.round(newW * 10) / 10;
+          newH = Math.round(newH * 10) / 10;
+          newTx = Math.round(newTx * 10) / 10;
+          newTy = Math.round(newTy * 10) / 10;
+
+          resizingWrap.style.width = `${newW}px`;
+          resizingWrap.style.height = `${newH}px`;
+          resizingWrap.style.setProperty('--tx', `${newTx}px`);
+          resizingWrap.style.setProperty('--ty', `${newTy}px`);
+
+          const status = document.getElementById('drag-status');
+          if (status) {
+            status.textContent = `กำลังยืดตาราง • กว้าง ${newW}px × สูง ${newH}px`;
+          }
+          return;
+        }
+
+        if (!draggingEl || !dragKey) return;
+        e.preventDefault();
+        const isTable = draggingEl.classList.contains('table-resize-wrap');
+        const isYOnly = isTable || draggingEl.classList.contains('y-only');
+        const dx = isYOnly ? 0 : (e.clientX - startX) / scale;
+        const dy = (e.clientY - startY) / scale;
+        if (!moved && Math.abs(dx) <= 2 && Math.abs(dy) <= 2) return;
+        moved = true;
+
+        let nx = isYOnly ? 0 : (baseTx + dx);
+        let ny = baseTy + dy;
+
+        // ชนกำแพงขอบกรอบ: ห้ามเลื่อนทะลุขอบกล่องที่สังกัด (card-header หรือ variant-block)
+        const boundaryEl = draggingEl.closest('.card-header') || draggingEl.closest('.variant-block') || card;
+        const bRect = boundaryEl.getBoundingClientRect();
+        const eRect = draggingEl.getBoundingClientRect();
+        const curTx = parseFloat(draggingEl.style.getPropertyValue('--tx')) || 0;
+        const curTy = parseFloat(draggingEl.style.getPropertyValue('--ty')) || 0;
+
+        // คำนวณตำแหน่งจริงเทียบกับกรอบเมื่อยังไม่เลื่อน (tx=0, ty=0)
+        const unshiftedLeft = (eRect.left - bRect.left) / scale - curTx;
+        const unshiftedRight = (eRect.right - bRect.left) / scale - curTx;
+        const unshiftedTop = (eRect.top - bRect.top) / scale - curTy;
+        const unshiftedBottom = (eRect.bottom - bRect.top) / scale - curTy;
+        const bWidth = bRect.width / scale;
+        const bHeight = bRect.height / scale;
+
+        if (!isYOnly) {
+          const minTx = -unshiftedLeft;
+          const maxTx = bWidth - unshiftedRight;
+          if (minTx <= maxTx) {
+            nx = Math.max(minTx, Math.min(maxTx, nx));
+          }
+        }
+        const minTy = -unshiftedTop;
+        const maxTy = bHeight - unshiftedBottom;
+        if (minTy <= maxTy) {
+          ny = Math.max(minTy, Math.min(maxTy, ny));
+        }
+
+        nx = Math.round(nx * 10) / 10;
+        ny = Math.round(ny * 10) / 10;
+        draggingEl.style.setProperty('--tx', `${nx}px`);
+        draggingEl.style.setProperty('--ty', `${ny}px`);
+        const status = document.getElementById('drag-status');
+        if (status) {
+          status.textContent = isTable
+            ? `กำลังเลื่อนตารางขึ้น-ลง • Y: ${ny >= 0 ? '+' : ''}${ny}px`
+            : (isYOnly ? `กำลังเลื่อนขึ้น-ลง • Y: ${ny >= 0 ? '+' : ''}${ny}px` : `กำลังขยับ • X: ${nx >= 0 ? '+' : ''}${nx}px, Y: ${ny >= 0 ? '+' : ''}${ny}px`);
+        }
+      });
+
+      function endDrag(e) {
+        if (resizingWrap && resizeKey) {
+          const cardObj = getActiveCard();
+          if (!cardObj.data.tableSizes) cardObj.data.tableSizes = {};
+          if (!cardObj.data.offsets) cardObj.data.offsets = {};
+          cardObj.data.tableSizes[resizeKey] = {
+            w: parseFloat(resizingWrap.style.width) || 0,
+            h: parseFloat(resizingWrap.style.height) || 0
+          };
+          cardObj.data.offsets[resizeKey] = {
+            x: parseFloat(resizingWrap.style.getPropertyValue('--tx')) || 0,
+            y: parseFloat(resizingWrap.style.getPropertyValue('--ty')) || 0
+          };
+          saveLayoutForMode(cardObj);
+          const status = document.getElementById('drag-status');
+          if (status) status.textContent = `บันทึกขนาดตารางแล้ว`;
+          resizingWrap = null;
+          resizeKey = null;
+          resizeCorner = null;
+          return;
+        }
+
+        if (!draggingEl || !dragKey) return;
+        const elRef = draggingEl;
+        const nx = parseFloat(elRef.style.getPropertyValue('--tx')) || 0;
+        const ny = parseFloat(elRef.style.getPropertyValue('--ty')) || 0;
+        const cardObj = getActiveCard();
+        if (!cardObj.data.offsets) cardObj.data.offsets = {};
+        cardObj.data.offsets[dragKey] = { x: nx, y: ny };
+        saveLayoutForMode(cardObj);
+        elRef.classList.remove('is-dragging');
+        if (e && e.pointerId != null && elRef.hasPointerCapture(e.pointerId)) {
+          elRef.releasePointerCapture(e.pointerId);
+        }
+        const status = document.getElementById('drag-status');
+        if (!moved && elRef.dataset.fontLabel) {
+          openFontPopoverFor(elRef);
+          if (status) status.textContent = `คลิกปรับขนาด "${elRef.dataset.fontLabel}" ได้เลย`;
+        } else if (status) {
+          status.textContent = `บันทึกตำแหน่งอัตโนมัติแล้ว • X: ${nx >= 0 ? '+' : ''}${nx}px, Y: ${ny >= 0 ? '+' : ''}${ny}px`;
+        }
+        draggingEl = null;
+        dragKey = null;
+        if (moved) {
+          renderCard();
+          markSelectedText(selectedFontKey);
+        }
+      }
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderCard() {
+      const cardObj = getActiveCard();
+      const card = document.getElementById('priceCard');
+      card.className = 'price-card layout-' + cardObj.mode + (isDragMode ? ' drag-mode' : '');
+      const brandEl = document.getElementById('card-brand');
+      brandEl.innerHTML = alignedText(cardObj.data.brand || 'BRAND');
+      brandEl.setAttribute('style', getLayoutStyle(cardObj.data, 'brand'));
+      document.getElementById('card-body').innerHTML = buildCardInnerHtml(cardObj.data, cardObj.mode);
+      if (selectedFontKey) markSelectedText(selectedFontKey);
+    }
+
+    function renderPrintSheet() {
+      const sheet = document.getElementById('printSheet');
+      sheet.innerHTML = cards.map(cardObj => `
+        <div class="price-card layout-${cardObj.mode}">
+          <div class="card-header">
+            <div class="brand-text draggable-item" style="${getLayoutStyle(cardObj.data, 'brand')}">${alignedText(cardObj.data.brand || 'BRAND')}</div>
+            <div class="sinthanee-logo-wrap">
+              <img src="${defaultLogoDataUrl}" alt="SINTHANEE" />
+            </div>
+          </div>
+          <div class="card-body">${buildCardInnerHtml(cardObj.data, cardObj.mode)}</div>
+        </div>
+      `).join('');
+    }
+
+    function printAllCards() {
+      renderPrintSheet();
+      window.print();
+    }
+
+    window.addEventListener('beforeprint', renderPrintSheet);
+
+    function saveAsImage() {
+      const cardObj = getActiveCard();
+      const card = document.getElementById('priceCard');
+      const prevTransform = card.style.transform;
+      const prevMargin = card.style.marginBottom;
+      card.style.transform = 'none';
+      card.style.marginBottom = '0';
+
+      html2canvas(card, {
+        scale: 4,
+        backgroundColor: '#ffffff',
+        useCORS: true
+      }).then(canvas => {
+        card.style.transform = prevTransform;
+        card.style.marginBottom = prevMargin;
+        const link = document.createElement('a');
+        const safeBrand = (cardObj.data.brand || 'price-tag').replace(/\s+/g, '_');
+        link.download = `ป้ายราคา_${activeCardIdx + 1}_${safeBrand}_${cardObj.mode}ความจุ_7.3x11.3cm.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }).catch(() => {
+        card.style.transform = prevTransform;
+        card.style.marginBottom = prevMargin;
+      });
+    }
+
+
+    function saveHtmlCode() {
+      const savedAll = loadSavedLayout();
+      // ฝังค่าที่บันทึกก่อนสคริปต์หลักเริ่มทำงาน และไม่สะสมสคริปต์เดิมเมื่อเซฟซ้ำ
+      const cloned = document.documentElement.cloneNode(true);
+      const oldSeed = cloned.querySelector('#saved-layout-seed');
+      if (oldSeed) oldSeed.remove();
+      const mainScript = cloned.querySelector('script:not([src])');
+      const seed = document.createElement('script');
+      seed.id = 'saved-layout-seed';
+      const json = JSON.stringify(JSON.stringify(savedAll)).replace(/</g, '\\u003c');
+      seed.textContent = `try{localStorage.setItem(${JSON.stringify(LAYOUT_STORAGE_KEY)}, ${json});}catch(e){}`;
+      mainScript.parentNode.insertBefore(seed, mainScript);
+      const docHtml = '<!DOCTYPE html>\n' + cloned.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index-saved-layout.html';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '&quot;');
+    }
+
+    // เริ่มต้น
+    renderLogo();
+    initDragHandlers();
+    syncUI();
+  </script>
+  <!-- เมนูลอยปรับขนาดตัวอักษร -->
+  <div class="font-size-popover" id="fontSizePopover" onclick="event.stopPropagation()">
+    <div class="fsp-head">
+      <span id="fsp-label">ขนาดตัวอักษร (pt)</span>
+      <button type="button" class="fsp-close" onclick="closeFontPopover()">×</button>
+    </div>
+    <div class="fsp-row">
+      <button type="button" class="fsp-btn" onclick="stepSelectedFontSize(-1)">−</button>
+      <input type="number" step="0.5" min="6" max="80" class="fsp-input" id="fsp-input" oninput="setSelectedFontSize(this.value)" />
+      <span style="font-size:0.82rem;color:#64748b;">pt</span>
+      <button type="button" class="fsp-btn" onclick="stepSelectedFontSize(1)">+</button>
+      <button type="button" class="fsp-reset" onclick="resetSelectedFontSize()">ค่าเดิม</button>
+    </div>
+    <div class="fsp-presets">
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(10)">10</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(12)">12</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(14)">14</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(16)">16</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(18)">18</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(22)">22</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(26)">26</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(32)">32</button>
+      <button type="button" class="fsp-chip" onclick="setSelectedFontSize(38)">38</button>
+    </div>
+    <div class="fsp-align-row">
+      <button type="button" class="fsp-align-btn" id="fsp-align-left" onclick="setSelectedTextAlign('left')">ซ้าย</button>
+      <button type="button" class="fsp-align-btn" id="fsp-align-mid-left" onclick="setSelectedTextAlign('mid-left')">ค่อนซ้าย</button>
+      <button type="button" class="fsp-align-btn" id="fsp-align-center" onclick="setSelectedTextAlign('center')">กลาง</button>
+      <button type="button" class="fsp-align-btn" id="fsp-align-mid-right" onclick="setSelectedTextAlign('mid-right')">ค่อนขวา</button>
+      <button type="button" class="fsp-align-btn" id="fsp-align-right" onclick="setSelectedTextAlign('right')">ขวา</button>
+    </div>
+  </div>
+</body>
+</html>
